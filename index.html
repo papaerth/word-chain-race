@@ -47,15 +47,23 @@ header .lang{margin-left:auto}
 .eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
 
 /* picker: fighting-game select screen. Two portraits + VS on top, the whole roster spread below in four colored bands. */
-:root{--p1:#ffc93c;--p2:#4fb6ff}
-.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:6px}
+:root{--p1:#ffc93c;--p2:#4fb6ff;--p3:#5ccf7a;--p4:#ff8fa3}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-top:6px}
+.vs.n3,.vs.n4{grid-template-columns:1fr 1fr}
+.vs .pcard{display:flex;flex-direction:column;gap:6px;min-width:0}
+.vs input{font:inherit;font-size:.95rem;padding:7px 8px;border:2px solid var(--line);border-radius:12px;width:100%;min-width:0;text-align:center}
+.pcount{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;font-family:var(--display);font-size:1.1rem}
+.pcount button{width:40px;height:40px;border-radius:50%;padding:0;font-size:1.4rem}
 .portrait{position:relative;padding:12px 6px 8px;border-radius:22px;border:4px solid var(--line);background:var(--bg);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;transition:transform .2s}
 .portrait .tag{position:absolute;top:-12px;left:10px;font-family:var(--display);font-size:.9rem;padding:2px 10px;border-radius:999px;color:var(--ink)}
-.portrait.p1 .tag{background:var(--p1)}.portrait.p2 .tag{background:var(--p2);color:#fff}
+.portrait.p1 .tag{background:var(--p1)}.portrait.p2 .tag{background:var(--p2);color:#fff}.portrait.p3 .tag{background:var(--p3)}.portrait.p4 .tag{background:var(--p4)}
 .portrait.active{transform:scale(1.04);background:#fff}
 .portrait.p1.active{border-color:var(--p1);box-shadow:0 0 0 4px rgba(255,201,60,.35)}
 .portrait.p2.active{border-color:var(--p2);box-shadow:0 0 0 4px rgba(79,182,255,.35)}
-.portrait .face svg{width:96px;height:96px;display:block}
+.portrait.p3.active{border-color:var(--p3);box-shadow:0 0 0 4px rgba(92,207,122,.35)}
+.portrait.p4.active{border-color:var(--p4);box-shadow:0 0 0 4px rgba(255,143,163,.35)}
+.portrait .face svg{width:84px;height:84px;display:block}
+.vs.n3 .portrait .face svg,.vs.n4 .portrait .face svg{width:70px;height:70px}
 .portrait .face.empty svg{opacity:.18;filter:grayscale(1)}
 .portrait .cname{font-family:var(--display);font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .vsmark{font-family:var(--display);font-size:2rem;color:var(--accent);transform:rotate(-8deg);text-shadow:2px 2px 0 #fff,3px 3px 0 var(--line)}
@@ -66,7 +74,7 @@ header .lang{margin-left:auto}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
 .pickttl{font-size:1.3rem;text-align:center;margin:14px 0 8px;color:var(--ink)}
 .pickttl .who{display:inline-block;padding:0 10px;border-radius:999px}
-.pickttl .who.p1{background:var(--p1)}.pickttl .who.p2{background:var(--p2);color:#fff}
+.pickttl .who.p1{background:var(--p1)}.pickttl .who.p2{background:var(--p2);color:#fff}.pickttl .who.p3{background:var(--p3)}.pickttl .who.p4{background:var(--p4)}
 .roster{display:flex;flex-direction:column;gap:12px}
 .band{border-radius:18px;padding:12px 6px 6px;background:var(--band);position:relative}
 .band .blabel{position:absolute;top:-10px;left:12px;font-family:var(--display);font-size:.85rem;padding:1px 10px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08)}
@@ -76,6 +84,8 @@ header .lang{margin-left:auto}
 .cellbtn svg{width:100%;max-width:52px;height:auto}
 .cellbtn.sel1{border-color:var(--p1);background:#fff;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 .cellbtn.sel2{border-color:var(--p2);background:#fff;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.cellbtn.sel3{border-color:var(--p3);background:#fff;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.cellbtn.sel4{border-color:var(--p4);background:#fff;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:scale(.85)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.cellbtn.sel1,.cellbtn.sel2{animation:none}}
 .pickfoot .hint{flex:1;min-width:0}
@@ -100,7 +110,7 @@ header .lang{margin-left:auto}
 @media (prefers-reduced-motion:reduce){.pickring{animation:none}}
 .own{transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){.token{transition:none}}
-.standings{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:.9rem}
+.standings{display:flex;justify-content:space-around;gap:6px 8px;margin-top:8px;font-size:.9rem;flex-wrap:wrap}
 .standings div{display:flex;align-items:center;gap:6px;min-width:0}
 .standings svg{width:30px;height:30px;flex:none}
 .standings b{font-family:var(--display);font-weight:400;font-size:1.1rem;font-variant-numeric:tabular-nums}
@@ -174,7 +184,9 @@ header .lang{margin-left:auto}
 .finale .rain i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:rain linear infinite}
 @keyframes rain{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
 .ftitle{font-family:var(--display);font-size:2.6rem;line-height:1.1;text-shadow:0 4px 0 rgba(0,0,0,.35);animation:bpop .7s cubic-bezier(.3,1.6,.5,1) both;position:relative}
-.stage{display:flex;align-items:flex-end;justify-content:center;gap:18px;position:relative}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
+.losers{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.loser{display:flex;flex-direction:column;align-items:center}
 .champ .face svg{width:min(52vw,220px);height:auto;animation:dance 1s ease-in-out infinite;transform-origin:50% 90%}
 .loser .face svg{width:min(26vw,110px);height:auto;animation:sway 1.4s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes dance{0%{transform:rotate(-8deg) translateY(0) scale(1)}25%{transform:rotate(0) translateY(-26px) scale(1.05)}50%{transform:rotate(8deg) translateY(0) scale(1)}75%{transform:rotate(0) translateY(-26px) scale(1.05)}100%{transform:rotate(-8deg) translateY(0) scale(1)}}
@@ -205,15 +217,8 @@ header .lang{margin-left:auto}
 
   <!-- SCREEN 1: character picker -->
   <section class="card" id="setup">
-    <div class="vs">
-      <button class="portrait p1" id="port0" aria-label="player 1"><span class="tag">1P</span><div class="face" id="face0"></div><div class="cname" id="cname0"></div></button>
-      <div class="vsmark">VS</div>
-      <button class="portrait p2" id="port1" aria-label="player 2"><span class="tag">2P</span><div class="face" id="face1"></div><div class="cname" id="cname1"></div></button>
-    </div>
-    <div class="names">
-      <div><input id="name0" aria-label="player 1 name"><label class="toggle"><input type="checkbox" id="kid0"><span data-t="kid">아이 모드</span></label></div>
-      <div><input id="name1" aria-label="player 2 name"><label class="toggle"><input type="checkbox" id="kid1" checked><span data-t="kid">아이 모드</span></label></div>
-    </div>
+    <div class="vs" id="vs"></div>
+    <div class="pcount"><button id="pminus" aria-label="fewer players">−</button><span id="pcountlbl"></span><button id="pplus" aria-label="more players">+</button></div>
     <h2 class="pickttl" id="pickttl"></h2>
     <div class="roster" id="roster"></div>
     <div class="pickfoot">
@@ -281,8 +286,8 @@ header .lang{margin-left:auto}
   <div class="rain" id="rain"></div>
   <div class="ftitle" id="ftitle"></div>
   <div class="stage">
-    <div class="loser" id="loser"><div class="face" id="loserface"></div><div class="claps">👏</div><div class="pname" id="losername"></div></div>
     <div class="champ" id="champ"><div class="crown">👑</div><div class="face" id="champface"></div><div class="pname" id="champname"></div></div>
+    <div class="losers" id="losers"></div>
   </div>
   <div class="fscore" id="fscore"></div>
   <div class="row"><button class="primary" id="fagain" style="font-size:1.3rem;padding:14px 36px"></button></div>
@@ -373,9 +378,9 @@ const T={
   any:'아무 단어나',needlbl:'이 글자로 시작:',last:'앞 단어',turnOf:'차례',listening:'듣고 있어요… 말하세요!',tapMic:'마이크를 한 번 누르면 계속 들어요',noMic:'이 화면에서는 마이크를 쓸 수 없어요. 아래에 글자로 입력하세요.',micDenied:'마이크 사용이 거부됐어요. 글자로 입력하세요.',nothing:'잘 안 들렸어요. 다시 말해 보세요.',
   tooShort:'두 글자 이상이어야 해요',wrongStart:'"{s}"(으)로 시작해야 해요',used:'이미 나온 단어예요',notHangul:'한글 단어만 돼요',
   move:'{n}칸 전진!',moveWhy:'{len}글자 {a}칸{fast}',fast:' + 빨리 말해서 1칸',bonus:'보너스 칸! +2',trap:'🍌 미끄럼 칸! 한 단어 더 말하면 탈출!',escaped:'탈출 성공! 제자리!',slipped:'미끄러졌어요! 뒤로 2',trapTurn:'탈출 퀴즈! 한 단어만 더!',tollQuiz:'{n}의 {b}! 통행 퀴즈: {r} 말하면 통행료 없음',tollReq:['아무 단어나','★★ 보통 말 이상','★★★ 어려운 말'],tollTurn:'통행 퀴즈! {r}',tollOk:'통과! 통행료 없음',tollFail:'통행료 {k}칸 뒤로',tollHalf:'밀려서 온 거라 통행료 면제',toll:'{n}의 {b}! 통행료 {k}칸 뒤로',claim:'{n}칸은 이제 내 땅!',bld:['집','빌딩','호텔'],upgrade:'{b}으로 발전!',lap:'한 바퀴 더 (땅 유지)',newgame:'새로 하기',round:'라운드',roundWins:'라운드 승리',passed:'패스! 1칸 뒤로',undone:'되돌렸어요',win:'{n} 승리!',words:'말한 단어',avg:'평균 응답',lands:'내 땅',steps:['2글자 1칸','3글자 2칸','4글자+ 3칸'],fastchip:'빨리 +1',start_cell:'출발',goal_cell:'도착',
-  cards:[{t:'한 번 더!',d:'바로 한 번 더 말할 수 있어요.'},{t:'점프 3칸',d:'앞으로 3칸 뛰어요.'},{t:'자리 바꾸기',d:'상대와 자리를 바꿔요!'},{t:'미끄러짐',d:'뒤로 2칸 미끄러졌어요.'},{t:'땅 선물',d:'지금 서 있는 칸 양옆이 내 땅이 돼요.'},
+  cards:[{t:'한 번 더!',d:'바로 한 번 더 말할 수 있어요.'},{t:'점프 3칸',d:'앞으로 3칸 뛰어요.'},{t:'자리 바꾸기',d:'1등 상대와 자리를 바꿔요!'},{t:'미끄러짐',d:'뒤로 2칸 미끄러졌어요.'},{t:'땅 선물',d:'지금 서 있는 칸 양옆이 내 땅이 돼요.'},
    {t:'공짜 공사',d:'내 건물 하나가 한 단계 커져요! (없으면 지금 칸이 내 땅)'},{t:'철거반 출동',d:'상대의 가장 큰 건물이 한 단계 작아져요.'},{t:'통행료 면제권',d:'다음에 상대 땅을 밟아도 통행료가 없어요.'},{t:'로켓 점프',d:'앞으로 5칸 날아가요!'},{t:'힌트 선물',d:'힌트가 1개 늘어요.'},{t:'긴 단어 도전',d:'지금 바로 4글자 이상 단어를 말하면 +3칸!'},{t:'보너스 점수',d:'점수 +2점!'},
-   {t:'맞바람',d:'상대가 2칸 뒤로 밀려나요!'},{t:'두 배 부스터',d:'다음 턴 전진 칸이 두 배!'},{t:'땅 바꾸기',d:'내 가장 작은 땅과 상대의 가장 큰 땅을 바꿔요!'},{t:'복권',d:'반반! 앞으로 4칸 아니면 뒤로 2칸.'},{t:'선물 상자',d:'1~3점이 들어 있어요. 열어 봐요!'},{t:'세금 징수',d:'상대 점수가 2점 줄어요.'}],
+   {t:'맞바람',d:'1등 상대가 2칸 뒤로 밀려나요!'},{t:'두 배 부스터',d:'다음 턴 전진 칸이 두 배!'},{t:'땅 바꾸기',d:'내 가장 작은 땅과 1등 상대의 가장 큰 땅을 바꿔요!'},{t:'복권',d:'반반! 앞으로 4칸 아니면 뒤로 2칸.'},{t:'선물 상자',d:'1~3점이 들어 있어요. 열어 봐요!'},{t:'세금 징수',d:'1등 상대의 점수가 2점 줄어요.'}],
   cardW:[3,3,1,2,2,3,2,3,2,3,3,2,2,3,1,2,2,1],notInDict:'표준국어대사전에 없는 말이에요',override:'그래도 인정 ✔',gradeName:['★ 쉬운 말','★★ 보통 말','★★★ 어려운 말'],score:'점',goalPts:'도착 +5점',finalWin:'{n} 최종 우승!',target:'30점 먼저 넘기면 최종 우승',challengeOk:'긴 단어 성공! +3칸',challengeNo:'4글자가 안 돼서 보너스 없음',freepass:'면제권 사용! 통행료 없음',dictMiss:'사전에 없는 말'},
  en:{title:'Word Chain Race',kid:'Kid mode',back:'← Re-pick player 1',next1:'Next player →',next2:'Go!',pick1:'Player 1, pick a character',pick2:'Player 2, pick a character',howto:'How to play',map:'Race map',chance:'Chance card',ok:'OK',
   accept:'Yes!',retry:'Say again',typego:'Enter',pass:'Pass (I give up)',undo:'Foul! Undo',quit:'Start over',again:'Play again',usedlbl:'Used words (no repeats)',hint:'Hint ({n} left)',hintNone:'No hints left',sosBtn:'Hint',hintShow:'How about this word?',hintEmpty:'No hint for that letter (hint not used)',deadEnd:'No word starts with "{s}" — not allowed',noword:'No word starts with this letter!',freeword:'Say any word',micErr:'Microphone error: {e}. Retrying shortly.',micNet:'No internet — speech recognition needs a connection.',micHow:'Tap the lock icon in the address bar → Microphone → Allow, then tap the mic again.',
@@ -431,13 +436,24 @@ function grade(w){if(S.lang!=='ko'){const L=w.length;return L<=4?1:L<=6?2:3;}if(
 const DUEUM={'라':'나','락':'낙','란':'난','람':'남','랑':'낭','래':'내','랭':'냉','량':'양','려':'여','력':'역','련':'연','렬':'열','렴':'염','렵':'엽','령':'영','례':'예','로':'노','록':'녹','론':'논','롱':'농','뢰':'뇌','료':'요','룡':'용','루':'누','류':'유','륙':'육','륜':'윤','률':'율','륭':'융','르':'느','름':'늠','릉':'능','리':'이','린':'인','림':'임','립':'입','녀':'여','뇨':'요','뉴':'유','니':'이'};
 
 // ---------- board: a square loop of extruded tiles, Modoo-Marble style ----------
-const N=32, CORNER=58, TW=52, DEPTH=58, BW=480;   // 4 corners + 7 tiles per side
-const BONUS={5:1,20:1}, TRAP={12:1,26:1}, CHANCE={8:1,16:1,24:1}, STATION={3:1,19:1}, WORKS={14:1};
+// board size follows the player count: 2 → 32 tiles (7 a side), 3 → 40 (9 a side), 4 → 48 (11 a side). Tiles shrink to keep the same width.
+let N=32, SIDE=8, CORNER=58, TW=52, DEPTH=58, BW=480, TS=1;
+let BONUS={}, TRAP={}, CHANCE={}, STATION={}, WORKS={};
+const SPECIAL32={5:'B',20:'B',12:'T',26:'T',8:'C',16:'C',24:'C',3:'S',19:'S',14:'W'};
+function setupBoard(np){
+  const per=np<=2?7:np===3?9:11;SIDE=per+1;N=SIDE*4;
+  TW=Math.floor((BW-2*CORNER)/per*100)/100;TS=TW/52;
+  BONUS={};TRAP={};CHANCE={};STATION={};WORKS={};
+  const used=new Set([0,N-1]);
+  for(const k in SPECIAL32){let i=Math.round(+k*N/32);while(used.has(i))i++;if(i>=N-1)continue;used.add(i);
+    ({B:BONUS,T:TRAP,C:CHANCE,S:STATION,W:WORKS})[SPECIAL32[k]][i]=1;}
+}
+setupBoard(2);
 const ZONE=[['#5ccf7a','#2f9a52'],['#4fb6ff','#2a7fc4'],['#c86bff','#8e3fd1'],['#ffb84d','#d97a1a']]; // bottom,right,top,left [light,dark]
 const special=i=>i===0||i===N-1||BONUS[i]||TRAP[i]||CHANCE[i]||STATION[i]||WORKS[i];
 // tile geometry: returns {x,y,w,h,side} of the tile's top face
 function tileRect(i){
-  const s=Math.floor(i/8), k=i%8;              // side 0..3, k=0 is the corner
+  const s=Math.floor(i/SIDE), k=i%SIDE;        // side 0..3, k=0 is the corner
   const L=BW-CORNER;                           // far edge of the ring
   if(s===0) return k===0?{x:0,y:L,w:CORNER,h:CORNER,side:0}:{x:CORNER+(k-1)*TW,y:L,w:TW,h:DEPTH,side:0};
   if(s===1) return k===0?{x:L,y:L,w:CORNER,h:CORNER,side:1}:{x:L,y:L-k*TW,w:DEPTH,h:TW,side:1};
@@ -515,20 +531,22 @@ function drawBoard(){
     else if(r.side===1)s+=`<rect x="${r.x+r.w-bw-1}" y="${r.y+1}" width="${bw}" height="${r.h-2}" rx="3" fill="${band}"/>`;
     else if(r.side===2)s+=`<rect x="${r.x+1}" y="${r.y+1}" width="${r.w-2}" height="${bw}" rx="3" fill="${band}"/>`;
     else s+=`<rect x="${r.x+1}" y="${r.y+1}" width="${bw}" height="${r.h-2}" rx="3" fill="${band}"/>`;
-    s+=`<text x="${r.x+6}" y="${r.y+13}" class="cellnum">${i+1}</text>`;
-    s+=tileIcon(i,cx,cy);
-    {const bx=r.side===1?r.x+r.w-18:r.side===3?r.x+18:cx+14;const by=r.side===0?r.y+r.h-16:r.side===2?r.y+r.h-14:cy+8;
-    s+=`<g class="own" id="own${i}" opacity="0" transform="translate(${bx} ${by}) scale(1.15)"></g>`;}
+    s+=`<text x="${r.x+5}" y="${r.y+12}" class="cellnum" font-size="${Math.max(7,10*TS)}">${i+1}</text>`;
+    s+=`<g transform="translate(${cx} ${cy}) scale(${TS}) translate(${-cx} ${-cy})">${tileIcon(i,cx,cy)}</g>`;
+    {const bx=r.side===1?r.x+r.w-18*TS:r.side===3?r.x+18*TS:cx+14*TS;const by=r.side===0?r.y+r.h-16*TS:r.side===2?r.y+r.h-14*TS:cy+8*TS;
+    s+=`<g class="own" id="own${i}" opacity="0" transform="translate(${bx} ${by}) scale(${1.15*TS})"></g>`;}
   }
   // goal flag
-  {const {cx,cy}=center(N-1);s+=`<g transform="translate(${cx+16} ${cy-30})"><rect x="-1.5" width="3" height="34" fill="#2b2340"/><path d="M1.5 0h22l-5 7 5 7h-22z" fill="#ff6b4a"/><path d="M1.5 0h5.5v4.7h-5.5zM12.5 0h5.5v4.7h-5.5zM7 4.7h5.5v4.6H7zM18 4.7h5.5v4.6H18zM1.5 9.3h5.5V14h-5.5zM12.5 9.3h5.5V14h-5.5z" fill="#2b2340" opacity=".55"/></g>`;}
+  {const {cx,cy}=center(N-1);s+=`<g transform="translate(${cx+16*TS} ${cy-30*TS}) scale(${TS})"><rect x="-1.5" width="3" height="34" fill="#2b2340"/><path d="M1.5 0h22l-5 7 5 7h-22z" fill="#ff6b4a"/><path d="M1.5 0h5.5v4.7h-5.5zM12.5 0h5.5v4.7h-5.5zM7 4.7h5.5v4.6H7zM18 4.7h5.5v4.6H18zM1.5 9.3h5.5V14h-5.5zM12.5 9.3h5.5V14h-5.5z" fill="#2b2340" opacity=".55"/></g>`;}
   s+=`<g id="picks"></g><g id="tokens"></g>`;svg.innerHTML=s;
-  $('tokens').innerHTML=S.players.map((p,i)=>`<g class="token" id="tok${i}"><g transform="translate(${i?12:-12},-16) scale(.72)">${charSVG(CHARS[p.ch],60).replace('<svg','<svg x="-30" y="-30"')}</g></g>`).join('');
+  const OFF=NP()<=2?[[-12,-16],[12,-16]]:[[-12,-20],[12,-20],[-12,2],[12,2]];const tk=.72*Math.max(.7,TS);
+  $('tokens').innerHTML=S.players.map((p,i)=>`<g class="token" id="tok${i}"><g transform="translate(${OFF[i][0]*TS},${OFF[i][1]*TS}) scale(${tk})">${charSVG(CHARS[p.ch],60).replace('<svg','<svg x="-30" y="-30"')}</g></g>`).join('');
   placeTokens();drawOwners();renderCenter();
 }
 function renderCenter(){
   const g=$('centerinfo');if(!g)return;
-  g.innerHTML=S.players.map((p,i)=>`<g transform="translate(${i?34:-78} -8)">${charSVG(CHARS[p.ch],44).replace('<svg','<svg x="0" y="0"')}<text x="22" y="56" text-anchor="middle" class="cname">${p.name}</text><text x="22" y="70" text-anchor="middle" class="cpos">${p.pos+1}</text></g>`).join('');
+  const n=NP(),w=n<=2?112:n===3?76:58,x0=-(n*w)/2+(w-44)/2;
+  g.innerHTML=S.players.map((p,i)=>`<g transform="translate(${x0+i*w} -8)">${charSVG(CHARS[p.ch],44).replace('<svg','<svg x="0" y="0"')}<text x="22" y="56" text-anchor="middle" class="cname">${p.name}</text><text x="22" y="70" text-anchor="middle" class="cpos">${p.pos+1}</text></g>`).join('');
 }
 function placeTokens(){S.players.forEach((p,i)=>{const {cx,cy}=center(p.pos);$('tok'+i).setAttribute('transform',`translate(${cx},${cy})`);});renderCenter();}
 // hop tile by tile with a tick per step
@@ -541,7 +559,7 @@ function chooseStop(pi,n,cb){
   if(max-from<=1){cb(max);return;}
   choosing={pi,from,max,cb};
   const g=$('picks');let h='';
-  for(let i=from+1;i<=max;i++){const {cx,cy}=center(i);h+=`<circle class="pickring" data-i="${i}" cx="${cx}" cy="${cy}" r="24"/>`;}
+  for(let i=from+1;i<=max;i++){const {cx,cy}=center(i);h+=`<circle class="pickring" data-i="${i}" cx="${cx}" cy="${cy}" r="${24*TS}"/>`;}
   g.innerHTML=h;
   $('maxbtn').textContent=t('goMax',{n:max-from});$('maxbtn').hidden=false;$('hint').textContent=t('choose',{n:max-from});
   $('boardcard').scrollIntoView({behavior:'smooth',block:'center'});SFX.listen();
@@ -558,7 +576,7 @@ function chooseFlag(pi,cb){
   const empties=[];for(let i=1;i<N-1;i++)if(!special(i)&&S.owner[i]==null)empties.push(i);
   if(!empties.length){cb();return;}
   flagging={pi,cb,set:new Set(empties)};
-  $('picks').innerHTML=empties.map(i=>{const {cx,cy}=center(i);return `<circle class="pickring flag" data-i="${i}" cx="${cx}" cy="${cy}" r="24"/>`;}).join('');
+  $('picks').innerHTML=empties.map(i=>{const {cx,cy}=center(i);return `<circle class="pickring flag" data-i="${i}" cx="${cx}" cy="${cy}" r="${24*TS}"/>`;}).join('');
   $('maxbtn').textContent=t('flagSkip');$('maxbtn').hidden=false;$('hint').textContent=t('flagPick');
   burst('🚩',S.lang==='ko'?'★★★ 깃발 하나 덤!':'★★★ Bonus flag!','',{small:true,ms:1800});SFX.chance();
 }
@@ -608,7 +626,8 @@ const SFX=(()=>{
 })();
 
 // ---------- state ----------
-let S={lang:'ko',players:[{name:'',ch:null,kid:false,pos:0,times:[],words:0,hints:2},{name:'',ch:null,kid:true,pos:0,times:[],words:0,hints:2}],turn:0,last:'',used:new Set(),history:[],turnStart:0,phase:'setup',owner:{},picking:0,tab:'hero'};
+const newPlayer=(kid)=>({name:'',ch:null,kid:!!kid,pos:0,times:[],words:0,hints:2});
+let S={lang:'ko',players:[newPlayer(false),newPlayer(true)],turn:0,last:'',used:new Set(),history:[],turnStart:0,phase:'setup',owner:{},picking:0,tab:'hero'};
 const t=(k,v)=>{let s=T[S.lang][k];if(v)for(const key in v)s=s.replace('{'+key+'}',v[key]);return s;};
 const $=id=>document.getElementById(id);
 let timerId=null,pending=null,rec=null,listening=false;
@@ -618,55 +637,67 @@ function applyLang(){
   $('title').textContent=t('title');
   $('rules').innerHTML=T[S.lang].rules.map(r=>`<li>${r}</li>`).join('');
   $('lang-ko').setAttribute('aria-pressed',S.lang==='ko');$('lang-en').setAttribute('aria-pressed',S.lang==='en');
-  if(S.phase==='setup'){$('roster').innerHTML='';renderPicker();}else{drawBoard();if(S.phase==='play')startTurn();}
+  if(S.phase==='setup'){$('roster').innerHTML='';renderVS();renderPicker();}else{drawBoard();if(S.phase==='play')startTurn();}
 }
 // ---------- picker (fighting-game select screen) ----------
-function defaultName(i){return S.lang==='ko'?(i?'아이':'엄마'):(i?'Kid':'Mom');}
+// default name = the chosen character's name (no more 엄마/아이); otherwise 1P, 2P…
+function defaultName(i){const p=S.players[i];return p&&p.ch!=null?CHARS[p.ch][S.lang]:(i+1)+'P';}
+const NP=()=>S.players.length;
+const nextOf=i=>(i+1)%NP();
+function others(pi){return S.players.map((_,i)=>i).filter(i=>i!==pi);}
+// the player everyone is chasing: highest score among the others (ties → furthest ahead)
+function leaderAmong(pi){return others(pi).sort((a,b)=>(scoreOf(b)-scoreOf(a))||(S.players[b].pos-S.players[a].pos))[0];}
 const BAND={hero:'#e9e2ff',dino:'#ffe3c9',animal:'#d9f3d6',insect:'#ffe0ea'};
 function renderRoster(){
   $('roster').innerHTML=Object.keys(G).map(gk=>`<div class="band" style="--band:${BAND[gk]}"><span class="blabel">${G[gk][S.lang]}</span><div class="cells">${CHARS.map((c,ci)=>c.g!==gk?'':`<button class="cellbtn" data-c="${ci}" title="${c[S.lang]}">${charSVG(c,52)}<span>${c[S.lang]}</span></button>`).join('')}</div></div>`).join('');
 }
+function renderVS(){ // one portrait card per player; rebuilt when the player count changes
+  const n=NP();const vs=$('vs');vs.className='vs n'+n;
+  vs.innerHTML=S.players.map((p,i)=>`<div class="pcard"><button class="portrait p${i+1}" id="port${i}" aria-label="player ${i+1}"><span class="tag">${i+1}P</span><div class="face" id="face${i}"></div><div class="cname" id="cname${i}"></div></button>
+    <input id="name${i}" aria-label="player ${i+1} name" placeholder="${S.lang==='ko'?'이름 (안 써도 돼요)':'name (optional)'}"><label class="toggle"><input type="checkbox" id="kid${i}"><span>${t('kid')}</span></label></div>`).join('');
+  S.players.forEach((p,i)=>{$('port'+i).onclick=()=>{S.picking=i;renderPicker();};$('name'+i).addEventListener('input',()=>{p.name=$('name'+i).value;});$('kid'+i).addEventListener('change',()=>{p.kid=$('kid'+i).checked;});});
+  $('pcountlbl').textContent=(S.lang==='ko'?'함께 놀 사람 ':'Players: ')+n+(S.lang==='ko'?'명':'');$('pminus').disabled=n<=2;$('pplus').disabled=n>=4;
+}
 function renderPicker(){
   if(!$('roster').children.length)renderRoster();
-  const [a,b]=S.players;
-  document.querySelectorAll('.cellbtn').forEach(el=>{const ci=+el.dataset.c;el.classList.toggle('sel1',a.ch===ci);el.classList.toggle('sel2',b.ch===ci);});
-  [a,b].forEach((p,i)=>{
+  if($('vs').children.length!==NP())renderVS();
+  document.querySelectorAll('.cellbtn').forEach(el=>{const ci=+el.dataset.c;for(let i=0;i<4;i++)el.classList.toggle('sel'+(i+1),!!S.players[i]&&S.players[i].ch===ci);});
+  S.players.forEach((p,i)=>{
     const has=p.ch!=null;
-    $('face'+i).innerHTML=charSVG(CHARS[has?p.ch:(i?6:0)],96);$('face'+i).classList.toggle('empty',!has);
+    $('face'+i).innerHTML=charSVG(CHARS[has?p.ch:(i*6)%CHARS.length],96);$('face'+i).classList.toggle('empty',!has);
     $('cname'+i).textContent=has?CHARS[p.ch][S.lang]:'?';
     $('port'+i).classList.toggle('active',S.picking===i);
-    if(document.activeElement!==$('name'+i))$('name'+i).value=p.name||defaultName(i);
+    if(document.activeElement!==$('name'+i))$('name'+i).value=p.name||'';
     $('kid'+i).checked=p.kid;
   });
   const pk=S.picking;
-  $('pickttl').innerHTML=`<span class="who ${pk?'p2':'p1'}">${pk+1}P</span> ${S.lang==='ko'?'캐릭터를 골라요!':'pick your character!'}`;
-  const ready=a.ch!=null&&b.ch!=null;
+  $('pickttl').innerHTML=`<span class="who p${pk+1}">${pk+1}P</span> ${S.lang==='ko'?'캐릭터를 골라요!':'pick your character!'}`;
+  const ready=S.players.every(p=>p.ch!=null);
   $('next').disabled=!ready;
-  $('pickhint').textContent=ready?'':(S.lang==='ko'?'둘 다 고르면 출발할 수 있어요':'Pick both to start');
+  $('pickhint').textContent=ready?'':(S.lang==='ko'?'모두 고르면 출발할 수 있어요':'Everyone picks to start');
 }
+$('pplus').onclick=()=>{if(NP()<4){S.players.push(newPlayer(true));const f=S.players.findIndex(p=>p.ch==null);S.picking=f<0?NP()-1:f;SFX.tap();renderVS();renderPicker();}};
+$('pminus').onclick=()=>{if(NP()>2){S.players.pop();if(S.picking>=NP())S.picking=NP()-1;SFX.tap();renderVS();renderPicker();}};
 $('roster').addEventListener('click',e=>{
   const el=e.target.closest('.cellbtn');if(!el)return;const ci=+el.dataset.c;
-  const me=S.picking,other=1-me;
-  if(S.players[other].ch===ci){S.players[other].ch=null;} // steal it: the other player picks again
+  const me=S.picking;
+  S.players.forEach((p,i)=>{if(i!==me&&p.ch===ci)p.ch=null;}); // steal it: that player picks again
   S.players[me].ch=ci;SFX.tap();
-  if(S.players[other].ch==null)S.picking=other;
+  const nxt=S.players.findIndex((p,i)=>i!==me&&p.ch==null);if(nxt>=0)S.picking=nxt;
   renderPicker();
 });
-$('port0').onclick=()=>{S.picking=0;renderPicker();};
-$('port1').onclick=()=>{S.picking=1;renderPicker();};
-['name0','name1'].forEach((id,i)=>$(id).addEventListener('input',()=>{S.players[i].name=$(id).value;}));
-['kid0','kid1'].forEach((id,i)=>$(id).addEventListener('change',()=>{S.players[i].kid=$(id).checked;}));
 $('next').onclick=()=>{
   if(S.players.some(p=>p.ch==null))return;
-  S.players.forEach((p,i)=>{p.name=($('name'+i).value||'').trim()||defaultName(i);p.kid=$('kid'+i).checked;});
+  S.players.forEach((p,i)=>{p.name=($('name'+i).value||'').trim();p.kid=$('kid'+i).checked;});
   startGame();
 };
-$('lang-ko').onclick=()=>{S.lang='ko';if(S.phase==='setup')S.players.forEach((p,i)=>{if(p.name==='Mom'||p.name==='Kid')p.name='';});applyLang();};
-$('lang-en').onclick=()=>{S.lang='en';if(S.phase==='setup')S.players.forEach((p,i)=>{if(p.name==='엄마'||p.name==='아이')p.name='';});applyLang();};
+$('lang-ko').onclick=()=>{S.lang='ko';applyLang();};
+$('lang-en').onclick=()=>{S.lang='en';applyLang();};
 
 // ---------- game flow ----------
 function startGame(){
-  S.players.forEach(p=>{p.pos=0;p.times=[];p.words=0;p.hints=2;});S.turn=0;S.last='';S.used=new Set();S.history=[];S.owner={};S.level={};S.wins=[0,0];S.bonusPts=[0,0];S.freepass=[false,false];S.double=[false,false];S.challenge=null;S.round=1;S.trap=null;S.toll=null;S.phase='play';
+  setupBoard(NP());const Z=()=>S.players.map(()=>0),F=()=>S.players.map(()=>false);
+  S.players.forEach((p,i)=>{p.pos=0;p.times=[];p.words=0;p.hints=2;p.name=(p.name||'').trim()||defaultName(i);});S.turn=0;S.last='';S.used=new Set();S.history=[];S.owner={};S.level={};S.wins=Z();S.bonusPts=Z();S.freepass=F();S.double=F();S.challenge=null;S.round=1;S.trap=null;S.toll=null;S.phase='play';
   $('setup').hidden=true;$('rulescard').hidden=true;$('wincard').hidden=true;$('boardcard').hidden=false;$('turncard').hidden=false;
   drawBoard();startTurn();window.scrollTo({top:0,behavior:'smooth'});
   if(rec&&!micBlocked){$('mic').classList.add('auto');startListening();}
@@ -674,7 +705,7 @@ function startGame(){
 function toSetup(){S.phase='setup';S.picking=0;stopListening();clearInterval(timerId);$('wincard').hidden=true;$('turncard').hidden=true;$('boardcard').hidden=true;$('setup').hidden=false;$('rulescard').hidden=false;renderPicker();window.scrollTo({top:0});}
 $('again').onclick=toSetup;$('quit').onclick=toSetup;
 $('lap').onclick=()=>{ // next lap: lands and buildings stay, everything else resets
-  S.round++;S.players.forEach(p=>{p.pos=0;p.times=[];p.words=0;});S.turn=(S.round-1)%2;S.last='';S.used=new Set();S.history=[];S.trap=null;S.toll=null;S.challenge=null;S.freepass=[false,false];S.double=[false,false];S.phase='play';
+  S.round++;S.players.forEach(p=>{p.pos=0;p.times=[];p.words=0;});S.turn=(S.round-1)%NP();S.last='';S.used=new Set();S.history=[];S.trap=null;S.toll=null;S.challenge=null;S.freepass=S.players.map(()=>false);S.double=S.players.map(()=>false);S.phase='play';
   $('wincard').hidden=true;$('turncard').hidden=false;drawBoard();SFX.chance();burst('🔁',t('round')+' '+S.round,'',{small:true,ms:1500});setTimeout(startTurn,900);
 };
 $('keybtn').onclick=()=>{const on=$('typing').hidden;$('typing').hidden=!on;$('keybtn').setAttribute('aria-pressed',on);if(on)$('typed').focus();};
@@ -701,7 +732,7 @@ function fastBonus(sec,kid){return sec<(kid?10:5)?1:0;}
 function lenSteps(w){return grade(w);}
 function tick(){const p=S.players[S.turn];$('mic').classList.toggle('fast',fastBonus(elapsed(),p.kid)>0);}
 function scoreOf(i){let b=0;for(const k in S.owner)if(S.owner[k]===i)b+=S.level[k]||1;return Math.max(0,S.wins[i]*5+b+S.bonusPts[i]);}
-function checkFinal(){const sc=[scoreOf(0),scoreOf(1)];if(Math.max(...sc)>=30){finale(sc[0]>=sc[1]?0:1);return true;}return false;}
+function checkFinal(){const sc=S.players.map((_,i)=>scoreOf(i));const m=Math.max(...sc);if(m>=30){finale(sc.indexOf(m));return true;}return false;}
 function renderStandings(){
   $('maplbl')&&($('maplbl').textContent=t('map')+(S.round>1?' · '+t('round')+' '+S.round:''));
   $('standings').innerHTML=S.players.map((p,i)=>{const lands=Object.values(S.owner).filter(o=>o===i).length;return `<div class="${i===S.turn?'active':''}">${charSVG(CHARS[p.ch],30)}<span>${p.name}</span><b>${p.pos+1}</b><span style="font-size:.8rem">⚑${lands} · <b style="font-size:1rem;color:var(--accent)">${scoreOf(i)}</b>${t('score')}</span>${S.freepass[i]?'<span title="toll pass">🎫</span>':''}</div>`;}).join('');
@@ -768,8 +799,8 @@ function expandCands(cands){const out=[];const push=x=>{x=(x||'').trim();if(x&&!
 function pickBest(cands){const all=expandCands(cands);for(const f of all){if(check(f).ok)return f;}for(const f of all){if(check(f).soft)return f;}return all[0]||'';}
 
 // ---------- committing a turn ----------
-function snapshot(){return{pos:S.players.map(p=>p.pos),owner:Object.assign({},S.owner),level:Object.assign({},S.level),last:S.last,turn:S.turn,trap:S.trap,toll:S.toll,freepass:S.freepass.slice(),double:(S.double||[false,false]).slice(),bonusPts:S.bonusPts.slice(),wins:S.wins.slice(),challenge:S.challenge,hints:S.players.map(p=>p.hints)};}
-function restore(h){S.players.forEach((p,i)=>{p.pos=h.pos[i];if(h.hints)p.hints=h.hints[i];});S.owner=h.owner;S.level=h.level||{};S.last=h.last;S.turn=h.turn;S.trap=h.trap==null?null:h.trap;S.toll=h.toll||null;S.freepass=h.freepass||[false,false];S.double=h.double||[false,false];S.bonusPts=h.bonusPts||[0,0];if(h.wins)S.wins=h.wins;S.challenge=h.challenge||null;}
+function snapshot(){return{pos:S.players.map(p=>p.pos),owner:Object.assign({},S.owner),level:Object.assign({},S.level),last:S.last,turn:S.turn,trap:S.trap,toll:S.toll,freepass:S.freepass.slice(),double:(S.double||S.players.map(()=>false)).slice(),bonusPts:S.bonusPts.slice(),wins:S.wins.slice(),challenge:S.challenge,hints:S.players.map(p=>p.hints)};}
+function restore(h){S.players.forEach((p,i)=>{p.pos=h.pos[i];if(h.hints)p.hints=h.hints[i];});S.owner=h.owner;S.level=h.level||{};S.last=h.last;S.turn=h.turn;S.trap=h.trap==null?null:h.trap;S.toll=h.toll||null;S.freepass=h.freepass||S.players.map(()=>false);S.double=h.double||S.players.map(()=>false);S.bonusPts=h.bonusPts||S.players.map(()=>0);if(h.wins)S.wins=h.wins;S.challenge=h.challenge||null;}
 function commit(){
   if(!pending||!pending.ok)return;
   clearInterval(timerId);SFX.good();busy=true;setLive('');
@@ -807,7 +838,7 @@ function land(pi,fromCard,hard,pushed){
   else if(CHANCE[pos]&&!fromCard){
     SFX.chance();
     const W=T[S.lang].cardW;let r=Math.random()*W.reduce((a,b)=>a+b,0),k=0;while(r>=W[k]){r-=W[k];k++;}
-    const q=S.players[1-pi];
+    const qi=leaderAmong(pi),q=S.players[qi];
     showCard(k,()=>{
       if(k===0){extraTurn=true;after(pi,true);}
       else if(k===1){SFX.bonus();moveToken(pi,Math.min(N-1,p.pos+3),()=>setTimeout(()=>land(pi,true,false,true),300));}
@@ -817,7 +848,7 @@ function land(pi,fromCard,hard,pushed){
       else if(k===5){const mine=Object.keys(S.owner).filter(c=>S.owner[c]===pi&&(S.level[c]||1)<3).sort((a,b)=>(S.level[a]||1)-(S.level[b]||1));
         if(mine.length){S.level[mine[0]]=(S.level[mine[0]]||1)+1;}else if(!special(p.pos)&&S.owner[p.pos]==null){S.owner[p.pos]=pi;S.level[p.pos]=1;}
         SFX.bonus();drawOwners();after(pi,false);}
-      else if(k===6){const theirs=Object.keys(S.owner).filter(c=>S.owner[c]===1-pi).sort((a,b)=>(S.level[b]||1)-(S.level[a]||1));
+      else if(k===6){const theirs=Object.keys(S.owner).filter(c=>S.owner[c]!==pi&&S.owner[c]!=null).sort((a,b)=>(S.level[b]||1)-(S.level[a]||1));
         if(theirs.length){const c=theirs[0];if((S.level[c]||1)>1)S.level[c]--;else{delete S.owner[c];delete S.level[c];}}
         SFX.trap();drawOwners();after(pi,false);}
       else if(k===7){S.freepass[pi]=true;SFX.claim();after(pi,false);}
@@ -825,14 +856,14 @@ function land(pi,fromCard,hard,pushed){
       else if(k===9){p.hints++;SFX.good();after(pi,false);}
       else if(k===10){S.challenge=pi;SFX.listen();renderStandings();setTimeout(startTurn,600);}
       else if(k===11){S.bonusPts[pi]+=2;SFX.bonus();after(pi,false);}
-      else if(k===12){SFX.trap();moveToken(1-pi,Math.max(0,q.pos-2),()=>after(pi,false));}
+      else if(k===12){SFX.trap();moveToken(qi,Math.max(0,q.pos-2),()=>after(pi,false));}
       else if(k===13){S.double[pi]=true;SFX.bonus();after(pi,false);}
-      else if(k===14){const mine=Object.keys(S.owner).filter(c=>S.owner[c]===pi).sort((a,b)=>(S.level[a]||1)-(S.level[b]||1));const theirs=Object.keys(S.owner).filter(c=>S.owner[c]===1-pi).sort((a,b)=>(S.level[b]||1)-(S.level[a]||1));
-        if(theirs.length){S.owner[theirs[0]]=pi;if(mine.length)S.owner[mine[0]]=1-pi;}SFX.swap();drawOwners();after(pi,false);}
+      else if(k===14){const mine=Object.keys(S.owner).filter(c=>S.owner[c]===pi).sort((a,b)=>(S.level[a]||1)-(S.level[b]||1));const theirs=Object.keys(S.owner).filter(c=>S.owner[c]===qi).sort((a,b)=>(S.level[b]||1)-(S.level[a]||1));
+        if(theirs.length){S.owner[theirs[0]]=pi;if(mine.length)S.owner[mine[0]]=qi;}SFX.swap();drawOwners();after(pi,false);}
       else if(k===15){const lucky=Math.random()<.5;if(lucky){SFX.bonus();burst('🎉','+4','',{small:true,ms:1200});}else{SFX.trap();burst('😅','−2','',{small:true,confetti:false,ms:1200});}
         setTimeout(()=>moveToken(pi,lucky?Math.min(N-1,p.pos+4):Math.max(0,p.pos-2),()=>setTimeout(()=>land(pi,true,false,true),300)),900);}
       else if(k===16){const g=1+Math.floor(Math.random()*3);S.bonusPts[pi]+=g;SFX.bonus();burst('🎁','+'+g+t('score'),'',{small:true,ms:1300});after(pi,false);}
-      else {S.bonusPts[1-pi]=Math.max(S.bonusPts[1-pi]-2,-99);SFX.toll();after(pi,false);}
+      else {S.bonusPts[qi]=Math.max(S.bonusPts[qi]-2,-99);SFX.toll();after(pi,false);}
     });
   }
   else if(o!=null&&o!==pi&&S.freepass[pi]){S.freepass[pi]=false;SFX.good();burst('🎫',t('freepass'),'',{small:true,ms:1500});done(false);}
@@ -850,7 +881,7 @@ function after(pi,extraTurn){
 }
 function finish(pi,extraTurn){
   renderStandings();
-  if(!extraTurn)S.turn=1-pi;
+  if(!extraTurn)S.turn=nextOf(pi);
   setTimeout(startTurn,700);
 }
 function showCard(k,cb){stopListening();const c=T[S.lang].cards[k];$('cardttl').textContent=c.t;$('carddesc').textContent=c.d;$('overlay').hidden=false;$('cardok').onclick=()=>{SFX.tap();$('overlay').hidden=true;cb();};}
@@ -879,19 +910,19 @@ function win(i){
   const avg=p.times.length?(p.times.reduce((a,b)=>a+b,0)/p.times.length).toFixed(1):'0';
   const lands=Object.values(S.owner).filter(o=>o===i).length;
   S.wins[i]++;
-  const sc=[scoreOf(0),scoreOf(1)];const fin=Math.max(...sc)>=30;
-  if(fin){$('wincard').hidden=true;finale(sc[0]>=sc[1]?0:1);return;}
+  const sc=S.players.map((_,i)=>scoreOf(i));const fin=Math.max(...sc)>=30;
+  if(fin){$('wincard').hidden=true;finale(sc.indexOf(Math.max(...sc)));return;}
   $('winstat').innerHTML=`<div>${t('words')}<b>${p.words}</b></div><div>${t('avg')}<b>${avg}s</b></div><div>${t('lands')}<b>${lands}</b></div>`+
     `<div style="width:100%;margin-top:6px">${t('goalPts')} · ${t('target')}<b style="font-size:1.8rem">${S.players.map((q,k)=>`${q.name} ${sc[k]}${t('score')}`).join(' : ')}</b></div>`;
   renderStandings();
 }
 function finale(w){
   S.phase='end';clearInterval(timerId);stopListening();$('overlay').hidden=true;
-  const l=1-w,P=S.players;
+  const P=S.players;
   $('ftitle').textContent=t('finalWin',{n:P[w].name});
   $('champface').innerHTML=charSVG(CHARS[P[w].ch],220);$('champname').textContent=P[w].name;
-  $('loserface').innerHTML=charSVG(CHARS[P[l].ch],110);$('losername').textContent=P[l].name;
-  $('fscore').textContent=`${P[0].name} ${scoreOf(0)}${t('score')} : ${P[1].name} ${scoreOf(1)}${t('score')}`;
+  $('losers').innerHTML=others(w).map(i=>`<div class="loser"><div class="face">${charSVG(CHARS[P[i].ch],NP()>2?84:110)}</div><div class="claps">👏</div><div class="pname">${P[i].name}</div></div>`).join('');
+  $('fscore').textContent=P.map((p,i)=>`${p.name} ${scoreOf(i)}${t('score')}`).join(' : ');
   $('fagain').textContent=t('newgame');
   const cols=['#ff6b4a','#ffd34d','#5ccf7a','#4fb6ff','#c86bff','#fff'];
   $('rain').innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%6]};animation-duration:${2.5+Math.random()*3}s;animation-delay:${-Math.random()*5}s;width:${6+Math.random()*8}px"></i>`).join('');
