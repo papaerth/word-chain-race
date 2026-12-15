@@ -120,6 +120,54 @@ header .lang{margin-left:auto}
 .rise{animation:rise .45s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:50% 100%}
 @keyframes rise{0%{transform:scale(.2)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.hopper.hop,.tshadow.hop,.bob,.spin,.rise{animation:none}}
+/* limbs */
+.aL{transform-origin:10px 33px}.aR{transform-origin:50px 33px}.lL{transform-origin:22px 51px}.lR{transform-origin:38px 51px}
+.hop .aL{animation:armL .27s linear}.hop .aR{animation:armR .27s linear}.hop .lL{animation:legL .27s linear}.hop .lR{animation:legR .27s linear}
+@keyframes armL{50%{transform:rotate(70deg)}}@keyframes armR{50%{transform:rotate(-70deg)}}
+@keyframes legL{50%{transform:rotate(32deg)}}@keyframes legR{50%{transform:rotate(-32deg)}}
+@keyframes runL{0%,100%{transform:rotate(40deg)}50%{transform:rotate(-40deg)}}@keyframes runR{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(40deg)}}
+.mv-run .hop .lL,.mv-charge .hop .lL,.mv-dash .hop .lL{animation:runL .135s linear 2}.mv-run .hop .lR,.mv-charge .hop .lR,.mv-dash .hop .lR{animation:runR .135s linear 2}
+.mv-run .hop .aL,.mv-charge .hop .aL{animation:runR .135s linear 2}.mv-run .hop .aR,.mv-charge .hop .aR{animation:runL .135s linear 2}
+.air.moving .aL,.mv-slide.moving .aL{transform:rotate(95deg)}.air.moving .aR,.mv-slide.moving .aR{transform:rotate(-95deg)}
+.air.moving .hop .aL,.air.moving .hop .aR,.mv-slide.moving .hop .aL,.mv-slide.moving .hop .aR{animation:none}
+.mv-swing.moving .aL{transform:rotate(150deg)}.mv-swing.moving .aR{transform:rotate(-150deg)}
+.wing{transform-box:fill-box;transform-origin:50% 60%}.moving .wing{animation:flap .11s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(.55) scaleX(1.08)}}
+/* each character's own way of moving; --d is +1 when heading right on screen, -1 when heading left */
+.token .hopper{transition:transform .25s ease-out}
+.air.moving .hopper{transform:translateY(-22px)}.air.moving .tshadow{transform:scale(.6);opacity:.16}.air .tshadow{transition:transform .25s,opacity .25s}
+.mv-bigjump .hopper.hop{animation-name:mvbig}@keyframes mvbig{0%{transform:scale(1.25,.7)}20%{transform:translateY(-22px) scale(.85,1.2)}50%{transform:translateY(-46px) scale(.95,1.06)}80%{transform:translateY(-14px) scale(.95,1.06)}92%{transform:scale(1.25,.72)}100%{transform:none}}
+.mv-pounce .hopper.hop{animation-name:mvpounce}@keyframes mvpounce{0%{transform:scale(1.2,.76)}35%{transform:translateY(-26px) rotate(calc(var(--d)*-16deg))}75%{transform:translateY(-8px) rotate(calc(var(--d)*14deg))}100%{transform:none}}
+.mv-run .hopper.hop{animation-name:mvrun}@keyframes mvrun{0%,100%{transform:rotate(calc(var(--d)*14deg))}25%,75%{transform:translateY(-6px) rotate(calc(var(--d)*16deg))}50%{transform:rotate(calc(var(--d)*14deg))}}
+.mv-run.moving .hopper{transform:rotate(calc(var(--d)*14deg))}
+.mv-charge .hopper.hop{animation-name:mvcharge}@keyframes mvcharge{0%,100%{transform:rotate(calc(var(--d)*24deg)) translateY(2px)}50%{transform:rotate(calc(var(--d)*28deg)) translateY(-5px) scale(1.06,.96)}}
+.mv-charge.moving .hopper{transform:rotate(calc(var(--d)*24deg)) translateY(2px)}
+.mv-stomp .hopper.hop{animation-name:mvstomp}@keyframes mvstomp{0%{transform:rotate(-11deg)}40%{transform:rotate(11deg) translateY(-10px)}80%{transform:rotate(0) translateY(0) scale(1.18,.8)}100%{transform:none}}
+.mv-sway .hopper.hop{animation-name:mvsway}@keyframes mvsway{0%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-5px) scale(.97,1.06)}100%{transform:rotate(-7deg)}}
+.mv-roll .hopper{transform-origin:50% 50%}.mv-roll .hopper.hop{animation-name:mvroll}@keyframes mvroll{0%{transform:rotate(0)}50%{transform:translateY(-10px) rotate(calc(var(--d)*180deg))}100%{transform:rotate(calc(var(--d)*360deg))}}
+.mv-flip .hopper{transform-origin:50% 50%}.mv-flip .hopper.hop{animation-name:mvflip}@keyframes mvflip{0%{transform:rotate(0)}50%{transform:translateY(-36px) rotate(calc(var(--d)*200deg)) scale(.9)}100%{transform:rotate(calc(var(--d)*360deg))}}
+.mv-slide.moving .hopper{transform:rotate(calc(var(--d)*80deg)) translateY(-3px)}
+.mv-slide .hopper.hop{animation-name:mvslide}@keyframes mvslide{0%,100%{transform:rotate(calc(var(--d)*80deg)) translateY(-3px)}50%{transform:rotate(calc(var(--d)*86deg)) translateY(-6px) scale(1.05,.95)}}
+.mv-dash .hopper.hop{animation-name:mvdash}@keyframes mvdash{0%,100%{transform:skewX(calc(var(--d)*-20deg)) scaleX(1.2);filter:drop-shadow(calc(var(--d)*-12px) 0 0 rgba(255,201,60,.65)) drop-shadow(calc(var(--d)*-12px) 0 0 rgba(255,201,60,.35))}50%{transform:skewX(calc(var(--d)*-26deg)) scaleX(1.32) translateY(-3px);filter:drop-shadow(calc(var(--d)*-16px) 0 0 rgba(255,201,60,.65)) drop-shadow(calc(var(--d)*-16px) 0 0 rgba(255,201,60,.35))}}
+.mv-dash.moving .hopper{transform:skewX(calc(var(--d)*-20deg)) scaleX(1.2)}
+.mv-glide .hopper.hop{animation-name:mvglide}@keyframes mvglide{0%,100%{transform:translateY(-22px) rotate(calc(var(--d)*-8deg))}45%{transform:translateY(-38px) rotate(calc(var(--d)*-16deg))}75%{transform:translateY(-14px) rotate(calc(var(--d)*12deg))}}
+.mv-buzz .hopper.hop{animation-name:mvbuzz}@keyframes mvbuzz{0%,100%{transform:translate(0,-22px)}20%{transform:translate(-5px,-28px) rotate(-8deg)}40%{transform:translate(5px,-18px) rotate(8deg)}60%{transform:translate(-5px,-27px) rotate(-8deg)}80%{transform:translate(5px,-19px) rotate(8deg)}}
+.mv-flutter .hopper.hop{animation-name:mvflutter}@keyframes mvflutter{0%,100%{transform:translateY(-22px)}30%{transform:translateY(-36px) rotate(-12deg)}65%{transform:translateY(-16px) rotate(12deg)}}
+.mv-zoom .hopper.hop{animation-name:mvzoom}@keyframes mvzoom{0%,100%{transform:translateY(-22px) rotate(calc(var(--d)*20deg))}50%{transform:translateY(-24px) rotate(calc(var(--d)*24deg)) scaleX(1.22)}}
+.mv-zoom.moving .hopper{transform:translateY(-22px) rotate(calc(var(--d)*20deg))}
+.mv-twirl .hopper{transform-origin:50% 50%}.mv-twirl .hopper.hop{animation-name:mvtwirl}@keyframes mvtwirl{0%,100%{transform:translateY(-22px) scaleX(1)}50%{transform:translateY(-34px) scaleX(-1)}}
+.mv-rocket .hopper.hop{animation-name:mvrocket}@keyframes mvrocket{0%,100%{transform:translateY(-22px) rotate(calc(var(--d)*10deg))}50%{transform:translateY(-27px) rotate(calc(var(--d)*14deg))}}
+.jet{opacity:0;transform-box:fill-box;transform-origin:50% 0}.moving .jet{opacity:1;animation:jet .09s linear infinite alternate}@keyframes jet{to{transform:scaleY(.6)}}
+.rope{opacity:0;transition:opacity .15s}.moving .rope{opacity:1}
+.mv-swing .hopper{transform-origin:50% 0}.mv-swing.moving .hopper{transform:translateY(-16px)}
+.mv-swing .hopper.hop{animation-name:mvswing}@keyframes mvswing{0%{transform:translateY(-16px) rotate(calc(var(--d)*-13deg))}55%{transform:translateY(-16px) rotate(calc(var(--d)*11deg))}100%{transform:translateY(-16px) rotate(0)}}
+.puff{animation:puff .7s ease-out forwards}@keyframes puff{0%{opacity:.95;transform:translateY(0)}100%{opacity:0;transform:translateY(-16px)}}
+/* finale: the winner waves, the others clap */
+.champ .face .aL{animation:waveL .5s ease-in-out infinite alternate}.champ .face .aR{animation:waveR .5s ease-in-out infinite alternate}
+@keyframes waveL{from{transform:rotate(95deg)}to{transform:rotate(150deg)}}@keyframes waveR{from{transform:rotate(-95deg)}to{transform:rotate(-150deg)}}
+.loser .face .aL{animation:clapL .3s ease-in-out infinite alternate}.loser .face .aR{animation:clapR .3s ease-in-out infinite alternate}
+@keyframes clapL{from{transform:rotate(20deg)}to{transform:rotate(-25deg)}}@keyframes clapR{from{transform:rotate(-20deg)}to{transform:rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){.token .hopper,.token .hopper *,.champ .face *,.loser .face *{animation:none!important;transition:none}}
+
 @media (prefers-reduced-motion:reduce){.pickring{animation:none}}
 .own{transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){.token{transition:none}}
@@ -367,7 +415,7 @@ const P={ // parts: drawn before (bg) or after (fg) the body
  crown:(a)=>`<path d="M16 14l6 6 8-10 8 10 6-6-2 12H18z" fill="${a}"/>`,
  helmet:(a)=>`<path d="M9 22a21 16 0 0 1 42 0v1H9z" fill="${a}"/><rect x="26" y="2" width="8" height="6" rx="2" fill="${a}"/>`,
  star:(a)=>`<path d="M30 40l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="${a}"/>`,
- wings:(a)=>`<path d="M8 34c-8-10-6-24 6-26-2 8 0 16 6 22z M52 34c8-10 6-24-6-26 2 8 0 16-6 22z" fill="${a}" opacity=".9"/>`,
+ wings:(a)=>`<path class="wing" d="M8 34c-8-10-6-24 6-26-2 8 0 16 6 22z M52 34c8-10 6-24-6-26 2 8 0 16-6 22z" fill="${a}" opacity=".9"/>`,
  bug:(a)=>`<path d="M10 42c-8-16 0-32 20-32s28 16 20 32z" fill="${a}" opacity=".9"/>`,
  anten:(a)=>`<path d="M22 12q-4-8-10-8M38 12q4-8 10-8" stroke="${a}" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="12" cy="4" r="3" fill="${a}"/><circle cx="48" cy="4" r="3" fill="${a}"/>`,
  spots:(a)=>`<circle cx="18" cy="42" r="4" fill="${a}"/><circle cx="42" cy="42" r="4" fill="${a}"/><circle cx="30" cy="50" r="3.5" fill="${a}"/>`,
@@ -386,8 +434,8 @@ const P={ // parts: drawn before (bg) or after (fg) the body
  patch:(a)=>`<ellipse cx="22" cy="28" rx="7" ry="8" fill="${a}"/><ellipse cx="38" cy="28" rx="7" ry="8" fill="${a}"/><circle cx="22" cy="28" r="3.5" fill="#fff"/><circle cx="38" cy="28" r="3.5" fill="#fff"/><circle cx="23" cy="29" r="1.8" fill="#2b2340"/><circle cx="39" cy="29" r="1.8" fill="#2b2340"/>`,
  belly:(a)=>`<ellipse cx="30" cy="42" rx="12" ry="11" fill="${a}"/>`,
  pincer:(a)=>`<path d="M20 12q-6-10 2-14M40 12q6-10-2-14" stroke="${a}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
- bfly:(a)=>`<path d="M30 30C14 4 0 10 6 26c-8 10 4 26 24 10z M30 30c16-26 30-20 24-4 8 10-4 26-24 10z" fill="${a}" opacity=".9"/>`,
- dfly:(a)=>`<path d="M28 30C10 22-4 30 4 36s22 2 24-6z M32 30c18-8 32 0 24 6s-22 2-24-6z" fill="${a}" opacity=".8"/>`,
+ bfly:(a)=>`<path class="wing" d="M30 30C14 4 0 10 6 26c-8 10 4 26 24 10z M30 30c16-26 30-20 24-4 8 10-4 26-24 10z" fill="${a}" opacity=".9"/>`,
+ dfly:(a)=>`<path class="wing" d="M28 30C10 22-4 30 4 36s22 2 24-6z M32 30c18-8 32 0 24 6s-22 2-24-6z" fill="${a}" opacity=".8"/>`,
  seg:(a)=>`<circle cx="30" cy="52" r="9" fill="${a}"/><circle cx="30" cy="58" r="7" fill="${a}"/>`,
 };
 const G={ // groups
@@ -426,8 +474,23 @@ const G={ // groups
 };
 const CHARS=[];for(const gk in G)G[gk].list.forEach(c=>CHARS.push(Object.assign({g:gk},c)));
 function part(spec){const [k,a]=spec.split(':');return P[k](a);}
+// every character has its own way of moving [style, trail] and, where the body colour would not work, its own limb colours
+const MOVES={'번개맨':['dash','⚡'],'불꽃소녀':['flip','🔥'],'얼음곰':['slide','❄️'],'강철로봇':['rocket','💨'],'별빛요정':['twirl','✨'],'초록왕':['swing','🍃'],
+ '티라노':['stomp','💥'],'트리케라':['charge','💨'],'브라키오':['sway','🌿'],'스테고':['stomp','⭐'],'프테라':['glide','☁️'],'랩터':['run','💨'],
+ '사자':['pounce','🐾'],'코끼리':['stomp','💦'],'토끼':['bigjump','🥕'],'펭귄':['slide','💧'],'여우':['run','🍂'],'판다':['roll','🎋'],
+ '무당벌레':['buzz','🍀'],'꿀벌':['buzz','🍯'],'나비':['flutter','🌸'],'잠자리':['zoom','💨'],'사슴벌레':['charge','🪵'],'개미':['run','🍬']};
+const LIMBS={'토끼':['#ffd6e0','#ffb8c8'],'판다':['#2b2340','#2b2340'],'펭귄':['#2b2340','#ffc93c'],'개미':['#4a3f63','#4a3f63'],'꿀벌':['#2b2340','#2b2340'],'무당벌레':['#2b2340','#2b2340'],'강철로봇':['#5a6676','#3f4857'],'프테라':['#ff8fa3','#ffc93c']};
+const AIR={glide:1,buzz:1,flutter:1,zoom:1,twirl:1,rocket:1,swing:1};
+CHARS.forEach(c=>{[c.mv,c.fx]=MOVES[c.ko]||['jump','💨'];});
+const darker=(hex,f)=>{if(hex.length===4)hex='#'+hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3];const n=parseInt(hex.slice(1),16);return 'rgb('+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f)).join(',')+')';};
+function limbs(c){
+  const [lc,fc]=LIMBS[c.ko]||[darker(c.c,.84),darker(c.c,.66)];
+  const arm=(cls,x,d,y)=>`<g class="arm ${cls}"><path d="M${x} ${y}q${-7*d} 3 ${-8*d} 10" stroke="${lc}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${x-8.5*d}" cy="${y+11}" r="3.8" fill="${lc}"/></g>`;
+  const leg=(cls,x,d)=>`<g class="leg ${cls}"><path d="M${x} 51v8" stroke="${lc}" stroke-width="6" stroke-linecap="round"/><ellipse cx="${x-1.5*d}" cy="61" rx="6.2" ry="3.3" fill="${fc}"/></g>`;
+  return (c.g==='insect'?arm('aL2',10,1,41)+arm('aR2',50,-1,41):'')+arm('aL',10,1,33)+arm('aR',50,-1,33)+leg('lL',22,1)+leg('lR',38,-1);
+}
 function charSVG(c,size){
-  return `<svg viewBox="-4 -4 68 68" width="${size||40}" height="${size||40}" aria-hidden="true">${c.bg.map(part).join('')}${BODY(c.c)}${FACE}${c.fg.map(part).join('')}</svg>`;
+  return `<svg viewBox="-4 -4 68 68" width="${size||40}" height="${size||40}" aria-hidden="true">${c.bg.map(part).join('')}${limbs(c)}${BODY(c.c)}${FACE}${c.fg.map(part).join('')}</svg>`;
 }
 
 // ---------- strings ----------
@@ -630,9 +693,9 @@ function drawBoard(){
   s+=owns.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
   // goal flag
   {const {cx,cy}=center(N-1);s+=stand(cx+17*TS,cy-8*TS,TS,`<g transform="translate(0 -34)"><rect x="-1.5" width="3" height="34" fill="#2b2340"/><path d="M1.5 0h22l-5 7 5 7h-22z" fill="#ff6b4a"/><path d="M1.5 0h5.5v4.7h-5.5zM12.5 0h5.5v4.7h-5.5zM7 4.7h5.5v4.6H7zM18 4.7h5.5v4.6H18zM1.5 9.3h5.5V14h-5.5zM12.5 9.3h5.5V14h-5.5z" fill="#2b2340" opacity=".55"/></g>`,TH,'pointer-events="none"');}
-  s+=`<g id="picks"></g><g id="tokens" pointer-events="none"></g>`;svg.innerHTML=s;
+  s+=`<g id="picks"></g><g id="fx" pointer-events="none"></g><g id="tokens" pointer-events="none"></g>`;svg.innerHTML=s;
   const tk=.9*Math.max(.72,TS);
-  $('tokens').innerHTML=S.players.map((p,i)=>`<g class="token" id="tok${i}"><ellipse class="tshadow" cx="0" cy="0" rx="${15*tk}" ry="${5*tk}" fill="#2b2340" opacity=".3"/><g class="hopper"><g transform="translate(0 ${-25*tk}) scale(${tk})">${charSVG(CHARS[p.ch],60).replace('<svg','<svg x="-30" y="-30"')}</g></g></g>`).join('');
+  $('tokens').innerHTML=S.players.map((p,i)=>`<g class="token mv-${CHARS[p.ch].mv}${AIR[CHARS[p.ch].mv]?' air':''}" id="tok${i}"><ellipse class="tshadow" cx="0" cy="0" rx="${15*tk}" ry="${5*tk}" fill="#2b2340" opacity=".3"/><g class="hopper">${CHARS[p.ch].mv==='swing'?`<g class="rope"><path d="M0 ${-40*tk}V-210" stroke="#2f9a52" stroke-width="3.5" stroke-linecap="round"/><path d="M0 -150q9-6 12 2-8 5-12-2zM0 -110q-9-6-12 2 8 5 12-2z" fill="#56c173"/></g>`:''}${CHARS[p.ch].mv==='rocket'?`<path class="jet" d="M-9 -3q9 30 18 0z" fill="#ffb000"/><path class="jet" d="M-5 -3q5 17 10 0z" fill="#fff3c4"/>`:''}<g transform="translate(0 ${-28*tk}) scale(${tk})">${charSVG(CHARS[p.ch],60).replace('<svg','<svg x="-30" y="-30"')}</g></g></g>`).join('');
   placeTokens();drawOwners();renderCenter();
 }
 function renderCenter(){
@@ -692,11 +755,15 @@ function camHome(){clearTimeout(camOut);camOut=setTimeout(()=>camTo(VB0.slice())
 function moveToken(pi,to,cb){
   const p=S.players[pi];const dir=to>p.pos?1:-1;
   if(p.pos===to){cb&&cb();return;}
-  const el=$('tok'+pi);$('tokens').appendChild(el);
-  const step=()=>{if(p.pos===to){camHome();cb&&cb();return;}p.pos+=dir;placeTokens();$('tokens').appendChild(el);camFollow(pi);
+  const el=$('tok'+pi);$('tokens').appendChild(el);const c=CHARS[p.ch];let d=1;
+  const step=()=>{if(p.pos===to){el.classList.remove('moving');camHome();cb&&cb();return;}
+    const o=tokPt(pi,p.pos);p.pos+=dir;const q=tokPt(pi,p.pos);if(Math.abs(q.x-o.x)>3)d=q.x>o.x?1:-1;el.style.setProperty('--d',d);
+    placeTokens();$('tokens').appendChild(el);camFollow(pi);
+    if(!calm()){const f=document.createElementNS('http://www.w3.org/2000/svg','text');f.setAttribute('class','puff');f.setAttribute('x',o.x.toFixed(1));f.setAttribute('y',(o.y-(AIR[c.mv]?26:6)).toFixed(1));f.setAttribute('text-anchor','middle');f.setAttribute('font-size',15);f.textContent=c.fx;$('fx').appendChild(f);setTimeout(()=>f.remove(),700);}
     el.querySelectorAll('.hopper,.tshadow').forEach(h=>{h.classList.remove('hop');h.getBoundingClientRect();h.classList.add('hop');});SFX.hop();setTimeout(step,270);};
-  camFollow(pi);setTimeout(step,calm()?0:320);
+  el.classList.add('moving');camFollow(pi);setTimeout(step,calm()?0:320);
 }
+
 
 function drawOwners(){for(let i=0;i<N;i++){const o=S.owner[i];const g=$('own'+i);if(!g)continue;g.setAttribute('opacity',o==null?0:1);if(o!=null){const b=building(S.level[i]||1,S.players[o].ch);const k=g.dataset.k!==o+'-'+(S.level[i]||1);g.dataset.k=o+'-'+(S.level[i]||1);g.innerHTML=`<g class="${k?'rise':''}"><ellipse cx="2" cy="8" rx="16" ry="4.5" fill="#2b2340" opacity=".25"/><g transform="translate(2.8 -1.4)" style="filter:brightness(.6)">${b}</g>${b}</g>`;}else{g.innerHTML='';g.dataset.k='';}}}
 // ---------- sound effects: synthesized, no files; everything plays after a tap so autoplay rules are satisfied ----------
