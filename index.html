@@ -337,7 +337,7 @@ details.scorehelp summary{cursor:pointer;font-family:var(--display);color:var(--
       <button id="lang-ko" aria-pressed="true">한국어</button>
       <button id="lang-en" aria-pressed="false">English</button>
     </div>
-    <button class="mute" id="mute" aria-label="sound">🔊</button>
+    <button class="mute" id="musicbtn" aria-label="music" title="배경음악">🎵</button><button class="mute" id="voicebtn" aria-label="voice guide" title="안내 음성">🗣️</button><button class="mute" id="mute" aria-label="sound">🔊</button>
   </header>
 
   <!-- SCREEN 1: character picker -->
@@ -526,7 +526,7 @@ const T={
   cards:[{t:'한 번 더!',d:'바로 한 번 더 말할 수 있어요.'},{t:'점프 3칸',d:'앞으로 3칸 뛰어요.'},{t:'자리 바꾸기',d:'1등 상대와 자리를 바꿔요!'},{t:'미끄러짐',d:'뒤로 2칸 미끄러졌어요.'},{t:'땅 선물',d:'지금 서 있는 칸 양옆이 내 땅이 돼요.'},
    {t:'공짜 공사',d:'내 건물 하나가 한 단계 커져요! (없으면 지금 칸이 내 땅)'},{t:'철거반 출동',d:'상대의 가장 큰 건물이 한 단계 작아져요.'},{t:'통행료 면제권',d:'다음에 상대 땅을 밟아도 통행료가 없어요.'},{t:'슈퍼 점프',d:'앞으로 5칸 뛰어요!'},{t:'힌트 선물',d:'힌트가 1개 늘어요.'},{t:'긴 단어 도전',d:'지금 바로 4글자 이상 단어를 말하면 +3칸!'},{t:'보너스 점수',d:'점수 +2점!'},
    {t:'맞바람',d:'1등 상대가 2칸 뒤로 밀려나요!'},{t:'두 배 부스터',d:'다음 턴 전진 칸이 두 배!'},{t:'땅 바꾸기',d:'내 가장 작은 땅과 1등 상대의 가장 큰 땅을 바꿔요!'},{t:'복권',d:'반반! 앞으로 4칸 아니면 뒤로 2칸.'},{t:'선물 상자',d:'1~3점이 들어 있어요. 열어 봐요!'},{t:'세금 징수',d:'1등 상대의 점수가 2점 줄어요.'},{t:'흉내말 도전',d:'반짝반짝 같은 겹친 말을 맞히면 +2점! 틀려도 괜찮아요.'}],
-  cardW:[3,3,1,2,2,3,2,3,2,3,3,2,2,3,1,2,2,1,4],notInDict:'표준국어대사전에 없는 말이에요',override:'그래도 인정 ✔',gradeName:['★ 쉬운 말','★★ 보통 말','★★★ 어려운 말'],score:'점',goalPts:'도착 +5점',finalWin:'{n} 최종 우승!',target:'45점을 넘기고 점수가 가장 높으면 최종 우승',challengeOk:'긴 단어 성공! +3칸',challengeNo:'4글자가 안 돼서 보너스 없음',freepass:'면제권 사용! 통행료 없음',dictMiss:'사전에 없는 말'},
+  cardW:[3,3,1,2,2,3,2,3,2,3,3,2,2,3,1,2,2,1,4],jump:'멀리뛰기 보너스',notInDict:'표준국어대사전에 없는 말입니다',override:'그래도 인정 ✔',gradeName:['★ 쉬운 말','★★ 보통 말','★★★ 어려운 말'],score:'점',goalPts:'도착 +5점',finalWin:'{n} 최종 우승!',target:'45점을 넘기고 점수가 가장 높으면 최종 우승',challengeOk:'긴 단어 성공! +3칸',challengeNo:'4글자가 안 돼서 보너스 없음',freepass:'면제권 사용! 통행료 없음',dictMiss:'사전에 없는 말'},
  en:{title:'Word Chain Race',kid:'Kid mode',back:'← Re-pick player 1',next1:'Next player →',next2:'Go!',pick1:'Player 1, pick a character',pick2:'Player 2, pick a character',howto:'How to play',map:'Race map',chance:'Chance card',ok:'OK',
   accept:'Yes!',retry:'Say again',typego:'Enter',pass:'Pass (I give up)',undo:'Foul! Undo',quit:'Start over',again:'Play again',usedlbl:'Used words (no repeats)',hint:'Hint ({n} left)',hintNone:'No hints left',sosBtn:'Hint',hintShow:'How about this word?',hintEmpty:'No hint for that letter (hint not used)',deadEnd:'No word starts with "{s}" — not allowed',noword:'No word starts with this letter!',freeword:'Say any word',micErr:'Microphone error: {e}. Retrying shortly.',micNet:'No internet — speech recognition needs a connection.',micHow:'Tap the lock icon in the address bar → Microphone → Allow, then tap the mic again.',
   legend:[],station_tag:'STN',works_tag:'WORK',station:'🚉 Station! Pick a ride',works:'🏗️ Works! One of your buildings grows',worksNone:'🏗️ Works! No building, so +1 point',choose:'Pick where to stop (up to {n})',goMax:'All {n}!',wordPts:'+{n} pts',flagPick:'★★★ Hard word! Pick any empty square for a flag',flagSkip:'Skip',
@@ -536,7 +536,7 @@ const T={
   cards:[{t:'Again!',d:'Take another turn right now.'},{t:'Jump 3',d:'Hop forward 3 squares.'},{t:'Swap places',d:'Trade places with the other player!'},{t:'Slip',d:'Slide back 2 squares.'},{t:'Land gift',d:'The squares on either side of you become your land.'},
    {t:'Free upgrade',d:'One of your buildings grows a level! (or this square becomes yours)'},{t:'Wrecking crew',d:'The other player\'s biggest building shrinks a level.'},{t:'Toll pass',d:'Your next toll is free.'},{t:'Rocket jump',d:'Fly forward 5 squares!'},{t:'Hint gift',d:'+1 hint.'},{t:'Long word dare',d:'Say a 7+ letter word right now for +3!'},{t:'Bonus points',d:'+2 points!'},
    {t:'Headwind',d:'The other player is pushed back 2!'},{t:'Double booster',d:'Your next move counts double!'},{t:'Land swap',d:'Swap your smallest land for their biggest!'},{t:'Lottery',d:'50/50: forward 4 or back 2.'},{t:'Gift box',d:'1 to 3 points inside. Open it!'},{t:'Tax day',d:'The other player loses 2 points.'},{t:'Sound word',d:'Guess the doubled word for +2.'}],
-  cardW:[3,3,1,2,2,3,2,3,2,3,3,2,2,3,1,2,2,1,0],notInDict:'Not in the dictionary',override:'Allow it ✔',gradeName:['★ easy','★★ normal','★★★ hard'],score:'pts',goalPts:'Goal +5',finalWin:'{n} wins the game!',target:'Pass 45 with the top score to win',challengeOk:'Long word! +3',challengeNo:'Under 7 letters — no bonus',freepass:'Toll pass used!',dictMiss:'not in dictionary',}
+  cardW:[3,3,1,2,2,3,2,3,2,3,3,2,2,3,1,2,2,1,0],jump:'Long jump bonus',notInDict:'Not in the dictionary',override:'Allow it ✔',gradeName:['★ easy','★★ normal','★★★ hard'],score:'pts',goalPts:'Goal +5',finalWin:'{n} wins the game!',target:'Pass 45 with the top score to win',challengeOk:'Long word! +3',challengeNo:'Under 7 letters — no bonus',freepass:'Toll pass used!',dictMiss:'not in dictionary',}
 };
 // ---------- hint dictionaries (kid-friendly nouns) ----------
 const DICT={
@@ -927,6 +927,21 @@ const SFX=(()=>{
     o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+dur+.05);}
   function noise(dur,vol,when){const c=ac();if(!c||muted)return;const n=c.sampleRate*dur,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
     const s=c.createBufferSource();s.buffer=b;const g=c.createGain();const t0=c.currentTime+(when||0);g.gain.setValueAtTime(vol||.2,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(g);g.connect(c.destination);s.start(t0);}
+  // background music: a short cheerful loop made from notes (no audio file). It turns itself down while the microphone is listening.
+  let mg=null,mOn=true,mTimer=null,mStep=0,mNext=0,mDuck=false,mFast=false;
+  try{mOn=localStorage.getItem('wcr-music')!=='0';}catch(e){}
+  const mVol=()=>mDuck?.22:1;
+  const MEL=[72,0,76,0,79,0,76,0, 72,74,76,74,72,0,67,0, 77,0,81,0,84,0,81,0, 79,77,74,71,74,0,79,0, 72,0,76,0,79,0,84,0, 81,79,76,72,76,0,69,0, 77,77,81,0,79,79,83,0, 84,0,79,0,72,0,0,0,
+             76,0,79,0,84,0,79,0, 76,77,79,77,76,0,72,0, 81,0,84,0,89,0,84,0, 83,81,79,77,79,0,74,0, 76,0,79,0,84,0,88,0, 84,81,79,76,81,0,72,0, 77,81,84,0,79,83,86,0, 84,0,88,0,84,0,0,0];
+  const BASS=[48,48,53,55,48,57,53,48, 48,48,53,55,48,57,53,48];
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  function mNote(f,dur,type,vol,t0){const c=ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(mg);o.start(t0);o.stop(t0+dur+.03);}
+  function mSched(){const c=ctx;if(!c||!mg)return;if(document.hidden){mNext=c.currentTime+.15;return;}if(mNext<c.currentTime)mNext=c.currentTime+.05;
+    while(mNext<c.currentTime+.35){const st=(mFast?.176:.2),i=mStep%MEL.length,bar=Math.floor(i/8),k=i%8,m=MEL[i];
+      if(m)mNote(hz(m),st*1.7,'triangle',.07,mNext);
+      let b=BASS[bar];if(bar%8===6&&k>=4)b=55;if(k%2===0)mNote(hz(k%4===0?b:b+7),st*1.5,'sine',.1,mNext);
+      if(k%4===2){const n=c.sampleRate*.03,bf=c.createBuffer(1,n,c.sampleRate),d=bf.getChannelData(0);for(let j=0;j<n;j++)d[j]=(Math.random()*2-1)*(1-j/n);const sr=c.createBufferSource();sr.buffer=bf;const g=c.createGain();g.gain.value=.05;sr.connect(g);g.connect(mg);sr.start(mNext);}
+      mStep++;mNext+=st;}}
   const api={
     tap:()=>tone(880,.06,'square',.08),
     hop:()=>{tone(520,.09,'triangle',.22,0,780);},
@@ -939,6 +954,13 @@ const SFX=(()=>{
     toll:()=>{tone(988,.12,'square',.14);tone(740,.25,'square',.14,.13);},
     claim:()=>{tone(392,.08,'triangle',.2);tone(523,.08,'triangle',.2,.08);noise(.08,.12,.16);},
     pass:()=>{tone(330,.15,'triangle',.18,0,250);},
+    coin:()=>{tone(1319,.07,'square',.1,.12);tone(1760,.22,'square',.1,.19);},
+    jump:()=>{tone(260,.28,'sine',.22,0,880);tone(1175,.12,'triangle',.14,.26);},
+    sparkle:()=>{[1568,1976,2349,3136].forEach((f,i)=>tone(f,.09,'sine',.1,i*.05));},
+    cheer:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.13,'square',.13,i*.07));for(let i=0;i<14;i++)noise(.06,.1,.4+i*.07+Math.random()*.04);tone(1568,.5,'triangle',.12,.42);},
+    drum:()=>{for(let i=0;i<12;i++)noise(.05,.1+i*.012,i*.07);tone(110,.4,'sine',.3,.86,50);tone(1047,.5,'square',.12,.9);},
+    whoosh:()=>{tone(300,.25,'sine',.12,0,1600);noise(.2,.08);},
+    build:()=>{[0,.14,.28].forEach(w=>{noise(.05,.2,w);tone(180,.05,'square',.12,w);});[523,659,784,1047].forEach((f,i)=>tone(f,.12,'triangle',.16,.42+i*.07));},
     ride:{ // vehicles: [sound when setting off, sound on every square]
       train:[()=>{[0,.34].forEach(w=>{tone(880,.26,'square',.11,w);tone(1109,.26,'square',.09,w);});},()=>{noise(.07,.24);noise(.06,.14,.085);tone(98,.07,'square',.12);}],
       bus:[()=>{tone(392,.13,'square',.13);tone(494,.13,'square',.1);tone(392,.22,'square',.13,.19);tone(494,.22,'square',.1,.19);},()=>{tone(88,.17,'sawtooth',.13,0,112);}],
@@ -952,7 +974,14 @@ const SFX=(()=>{
       [0,.9,1.3].forEach(d=>{[262,330,392,523].forEach((f,i)=>tone(f,.9,'triangle',.1,2.1+d+i*.01));});
       for(let i=0;i<26;i++)noise(.06,.12,2.4+i*.17+Math.random()*.05);  // applause
       setTimeout(()=>{[1047,1319,1568,2093].forEach((f,i)=>tone(f,.12,'sine',.14,i*.08));},4800);},
-    toggle(){muted=!muted;try{localStorage.setItem('wcr-muted',muted?'1':'0');}catch(e){}if(!muted)api.tap();return muted;},
+    toggle(){muted=!muted;try{localStorage.setItem('wcr-muted',muted?'1':'0');}catch(e){}if(!muted)api.tap();if(mg&&ctx)mg.gain.setTargetAtTime(muted?0:mVol(),ctx.currentTime,.1);return muted;},
+    music:{
+      start(){const c=ac();if(!c||mTimer||!mOn)return;if(!mg){mg=c.createGain();mg.connect(c.destination);}mg.gain.value=muted?0:mVol();mStep=0;mNext=c.currentTime+.15;mTimer=setInterval(mSched,90);},
+      stop(){clearInterval(mTimer);mTimer=null;},
+      duck(d){d=!!d;if(d===mDuck)return;mDuck=d;if(mg&&ctx&&!muted)mg.gain.setTargetAtTime(mVol(),ctx.currentTime,.25);},
+      fast(f){mFast=!!f;},
+      toggle(){mOn=!mOn;try{localStorage.setItem('wcr-music',mOn?'1':'0');}catch(e){}if(mOn)api.music.start();else api.music.stop();return mOn;},
+      isOn:()=>mOn},
     isMuted:()=>muted,
   };
   return api;
@@ -968,12 +997,12 @@ let timerId=null,pending=null,rec=null,listening=false;
 const HOWTO={
  ko:[
   {h:'끝 글자로 이어 말해요',html:'<div class="chain"><span>사<u>과</u></span><i>→</i><span><u>과</u><u style="color:var(--accent)">자</u></span><i>→</i><span><u style="color:var(--accent)">자</u>동차</span></div>',p:'두 글자 이상, 한 번 나온 말은 다시 못 써요. 표준국어대사전에 있는 말만 돼요. 시간 제한은 없어요.'},
-  {h:'어려운 말일수록 멀리',rows:[['★','쉬운 말','1칸'],['★★','사전에 있는 말','2칸 · +1점'],['★★★','4글자 이상','3칸 · +2점 · 깃발'],['⚡','5초 안에 말하면','+1칸']],p:'아이 모드: (1등이 아닐 때) ★ 쉬운 말도 +1점, (1등이 아닐 때) ★★만 말해도 깃발, ⚡는 10초까지, 힌트 3번.'},
+  {h:'어려운 말일수록 멀리',rows:[['★','쉬운 말','1칸'],['★★','사전에 있는 말','2칸 · +1점'],['★★★','4글자 이상','3칸 · +2점 · 깃발'],['⚡','5초 안에 말하면','+1칸']],p:'아이 모드: (3점 넘게 앞서지 않을 때) ★ 쉬운 말도 +1점, (크게 앞서지 않을 때) ★★만 말해도 깃발, ⚡는 10초까지, 힌트 3번.'},
   {h:'멈출 칸은 내가 골라요',html:'<div class="minitiles"><span>🙂</span><span class="r">1</span><span class="r">2</span><span class="r">3</span></div>',p:'얻은 칸 수는 최대예요. 빈 땅에 설지, 내 집을 키울지, 상대 호텔을 피할지 골라요.'},
   {h:'땅을 키워요',html:'<div class="grow"><div>🏠<small>1점</small></div><i>→</i><div>🏢<small>2점</small></div><i>→</i><div>🏨<small>3점</small></div></div>',p:'빈 칸에 멈추면 내 집이 생겨요. 내 집에 또 멈추면 빌딩, 호텔로 커져요.'},
   {h:'남의 땅에 멈추면 통행 퀴즈',rows:[['🏠','아무 말이나 하면 통과','실패 −1칸'],['🏢','★★ 이상을 말하면 통과 +1점','실패 −2칸'],['🏨','★★★를 말하면 통과 +2점','실패 −3칸'],['⏱','15초 안에 (아이 모드 25초) · 글자로 칠 때는 시계가 기다려요','']],p:'건물이 클수록 어렵지만, 통과하면 점수를 받아요.'},
   {h:'특별한 칸',rows:[['⭐','2칸 더 앞으로',''],['🍌','탈출 퀴즈: 20초 안에 뜻풀이·초성·연상 퀴즈 맞히기','실패 −2칸'],['?','찬스 카드 19종 (흉내말 도전 포함)',''],['🚂','역: 탈것 골라 타기 (킥보드 2 · 버스 3 · 기차 4 · 로켓 6칸)',''],['🏗️','내 건물이 공짜로 한 단계','']]},
-  {h:'45점을 넘겨 가장 높으면 우승',rows:[['★★ · ★★★','어려운 말을 할 때마다','+1 · +2'],['🏠🏢🏨','내 건물','1 · 2 · 3'],['🏁','도착 칸에 먼저 가면','+5']],p:'도착하면 한 바퀴 더 돌 수 있고, 땅은 그대로 남아요. 누가 45점을 넘기면 그 바퀴의 남은 사람까지 한 번씩 하고 끝나요. 점수가 가장 높은 사람이 우승! (2명 4&#53;점 · 3명 40점 · 4명 35점)'},
+  {h:'45점을 넘겨 가장 높으면 우승',rows:[['★★ · ★★★','어려운 말을 할 때마다','+1 · +2'],['🏠🏢🏨','내 건물','1 · 2 · 3'],['🦘','한 번에 3칸 이상 가면 (멀리뛰기)','+1'],['🏁','도착 칸에 먼저 가면','+5']],p:'도착하면 한 바퀴 더 돌 수 있고, 땅은 그대로 남아요. 누가 45점을 넘기면 그 바퀴의 남은 사람까지 한 번씩 하고 끝나요. 점수가 가장 높은 사람이 우승! (2명 4&#53;점 · 3명 40점 · 4명 35점)'},
   {h:'도움 버튼',rows:[['🆘','힌트 (한 경기에 2번, 아이 모드 3번)',''],['⌨️','글자로 입력',''],['⏭️','패스','−1칸'],['↩️','잘못 알아들었을 때 되돌리기','']]}
  ],
  en:[
@@ -1057,7 +1086,7 @@ function startGame(){
   $('setup').hidden=true;$('rulescard').hidden=true;$('wincard').hidden=true;$('boardcard').hidden=false;$('turncard').hidden=false;
   lastScores=null;feed=[];deltaShow={};
   drawBoard();startTurn();window.scrollTo({top:0,behavior:'smooth'});
-  burst('🏆',g45(t('goalLine')).replace('🏆 ',''),'',{small:true,ms:2800,scroll:false});SFX.chance();
+  SFX.music.start();burst('🏆',g45(t('goalLine')).replace('🏆 ',''),'',{small:true,ms:2800,scroll:false});SFX.chance();
   if(rec&&!micBlocked){$('mic').classList.add('auto');startListening();}
 }
 function toSetup(){S.phase='setup';S.picking=0;stopListening();clearInterval(timerId);$('wincard').hidden=true;$('turncard').hidden=true;$('boardcard').hidden=true;$('setup').hidden=false;$('rulescard').hidden=false;renderPicker();window.scrollTo({top:0});}
@@ -1099,7 +1128,10 @@ const typingNow=()=>$('typed').value.trim()&&typeHold<20;
 function lenSteps(w){return grade(w);}
 const trapLimit=p=>p.kid?30:20;   // escape-quiz time limit, seconds
 let lastBeep=0;
-function tick(){const p=S.players[S.turn];$('mic').classList.toggle('fast',fastBonus(elapsed(),p.kid)>0);
+function tick(){const p=S.players[S.turn];
+  if(voiceBusy())S.turnStart+=200;   // every clock waits while the guide voice talks
+  SFX.music.duck(S.phase==='play'&&!busy&&!choosing&&!flagging);SFX.music.fast(!!S.finalRound);
+  $('mic').classList.toggle('fast',fastBonus(elapsed(),p.kid)>0);
   if(S.trap===S.turn&&S.phase==='play'&&!busy){
     if((pending&&pending.soft)||!$('overlay').hidden){S.turnStart+=200;return;}
     if(typingNow()){S.turnStart+=200;typeHold+=.2;return;}   // clock waits only while a grown-up decides on a non-dictionary word        // clock waits while a word is being judged
@@ -1206,10 +1238,10 @@ function landPtsOf(i){let b=0;for(const k in S.owner)if(S.owner[k]===i)b+=S.leve
 function bestSeat(){return S.players.map((_,i)=>i).sort((a,b)=>(scoreOf(b)-scoreOf(a))||(landPtsOf(b)-landPtsOf(a))||(a-b))[0];}
 function armFinal(){if(S.finalRound)return;const sc=S.players.map((_,i)=>scoreOf(i));const m=Math.max(...sc);if(m<GOAL)return;
   S.finalRound=true;const who=S.players[sc.indexOf(m)].name;SFX.chance();
-  if(S.turn!==NP()-1)burst('🏁',t('lastRound',{n:who,g:GOAL}),'',{small:true,ms:2600});}
+  SFX.drum();if(S.turn!==NP()-1)burst('🏁',t('lastRound',{n:who,g:GOAL}),'',{small:true,ms:2600});}
 // every score change is announced: a +N badge on that player, and a line in the feed saying why
 let lastScores=null,whyNote='',feed=[],deltaShow={};
-function why(m){whyNote=m||'';}
+function why(m){whyNote=m||'';if(m)SFX.coin();}
 function renderStandings(){
   const sc=S.players.map((_,i)=>scoreOf(i));
   if(lastScores&&lastScores.length===sc.length){sc.forEach((v,i)=>{const d=v-lastScores[i];if(d){deltaShow[i]={d,until:performance.now()+1500};
@@ -1259,7 +1291,7 @@ function showHeard(word,sec){
   $('override').hidden=!r.soft;
   const p=S.players[S.turn];const stp=r.ok?lenSteps(r.w)+fastBonus(sec,p.kid):0;
   $('why').textContent=r.ok?(S.trap===S.turn?t('escaped').replace('!','?'):(S.lang==='ko'?`→ ${stp}칸 전진`:`→ move ${stp}`)):(r.soft?r.why+' — '+(S.lang==='ko'?'어른이 인정하면 2칸':'allow for 2 steps'):r.why);$('why').style.color=r.ok?'var(--good)':'var(--bad)';
-  $('accept').disabled=!r.ok;$('heard').classList.toggle('show',!r.ok);if(!r.ok)SFX.bad();
+  $('accept').disabled=!r.ok;$('heard').classList.toggle('show',!r.ok);if(!r.ok){SFX.bad();say(r.why);}
   $('meaning').textContent='';
   if(r.ok)defineWord(pending.word).then(m=>{if(pending&&pending.word===r.w)$('meaning').textContent=m||'';});
 }
@@ -1290,7 +1322,8 @@ function snapshot(){return{pos:S.players.map(p=>p.pos),owner:Object.assign({},S.
 function restore(h){S.players.forEach((p,i)=>{p.pos=h.pos[i];if(h.hints)p.hints=h.hints[i];});S.owner=h.owner;S.level=h.level||{};S.last=h.last;S.turn=h.turn;S.trap=h.trap==null?null:h.trap;S.riddle=h.riddle||null;S.finalRound=!!h.finalRound;S.toll=h.toll||null;S.freepass=h.freepass||S.players.map(()=>false);S.double=h.double||S.players.map(()=>false);S.bonusPts=h.bonusPts||S.players.map(()=>0);if(h.wins)S.wins=h.wins;S.challenge=h.challenge||null;}
 // word points: ★★ +1, ★★★ +2; in kid mode an easy ★ word is worth +1 as well
 // catch-up help: the extras go to whoever is behind, and stop once that player takes the lead
-const behind=pi=>others(pi).some(o=>scoreOf(o)>=scoreOf(pi));                      // not alone in first place
+const LEAD=3;   // help stops once a player is this many points clear of everyone else
+const behind=pi=>others(pi).some(o=>scoreOf(o)>scoreOf(pi)-LEAD);
 const isLast=pi=>others(pi).every(o=>scoreOf(o)>=scoreOf(pi))&&others(pi).some(o=>scoreOf(o)>scoreOf(pi));   // lowest score, and not everyone level
 const isLead=pi=>others(pi).every(o=>scoreOf(o)<scoreOf(pi));
 function wordPoints(pi,a){return a===3?2:a===2?1:(S.players[pi].kid&&behind(pi)?1:0);}
@@ -1319,9 +1352,10 @@ function commit(){
   const line=t('gradeName')[a-1]+` = ${a}`+(S.lang==='ko'?'칸':'')+(fb?(S.lang==='ko'?' ⚡빨리 +1':' ⚡fast +1'):'')+chal;
   const wp=wordPoints(pi,a);if(wp){S.bonusPts[pi]+=wp;why(t('gradeName')[a-1]+' “'+pending.word+'”');renderStandings();}
   burst(pending.word,line+(wp?' · '+t('wordPts',{n:wp}):''),(S.lang==='ko'?`최대 ${total}칸!`:`Up to ${total}!`),{ms:1900});
-  SFX.count(total);
+  SFX.count(total);if(a===3){SFX.cheer();say(S.lang==='ko'?'우와! 어려운 말이에요!':'Wow, a hard word!');}else if(a===2){SFX.sparkle();if(fb&&Math.random()<.5)say(S.lang==='ko'?['빨라요!','번개처럼 빨라요!','좋아요!'][Math.floor(Math.random()*3)]:'So fast!');}
   const hard=a===3||(p.kid&&a>=2&&behind(pi));   // bonus flag: ★★★ for everyone, ★★ already counts in kid mode
-  setTimeout(()=>chooseStop(pi,total,to=>moveToken(pi,to,()=>setTimeout(()=>land(pi,false,hard),350))),1300);
+  setTimeout(()=>chooseStop(pi,total,to=>{if(to-p.pos>=3){S.bonusPts[pi]+=1;why('🦘 '+t('jump'));renderStandings();SFX.jump();toast('🦘 '+t('jump')+' +1'+t('score'));say(t('jump')+'!');}
+    moveToken(pi,to,()=>setTimeout(()=>land(pi,false,hard),350));}),1300);
 }
 function land(pi,fromCard,hard,pushed){
   const p=S.players[pi];const pos=p.pos;let extraTurn=false;const done=(x)=>{if(hard)chooseFlag(pi,()=>after(pi,x));else after(pi,x);};
@@ -1370,7 +1404,7 @@ function land(pi,fromCard,hard,pushed){
   else if(o!=null&&o!==pi){const lv=S.level[pos]||1;const k=pushed?Math.floor(lv/2):lv;
     if(k===0){SFX.good();burst('🎫',t('tollHalf'),'',{small:true,confetti:false,ms:1500});done(false);}
     else{S.toll={pi,k,bld:lv,owner:o};SFX.toll();burst(['🏠','🏢','🏨'][lv-1],t('tollQuiz',{n:S.players[o].name,b:t('bld')[lv-1],r:t('tollReq')[lv-1],s:tollLimit(p)}),'',{small:true,confetti:false,ms:2600});renderStandings();setTimeout(startTurn,1200);}}
-  else if(o===pi){const lv=S.level[pos]||1;if(lv<3){S.level[pos]=lv+1;SFX.bonus();burst(['🏠','🏢','🏨'][lv],t('upgrade',{b:t('bld')[lv]}),'+1'+t('score'),{small:true,ms:1600});drawOwners();why(['🏠','🏢','🏨'][lv]+' '+t('upgrade',{b:t('bld')[lv]}));renderStandings();}done(false);}
+  else if(o===pi){const lv=S.level[pos]||1;if(lv<3){S.level[pos]=lv+1;SFX.build();burst(['🏠','🏢','🏨'][lv],t('upgrade',{b:t('bld')[lv]}),'+1'+t('score'),{small:true,ms:1600});drawOwners();why(['🏠','🏢','🏨'][lv]+' '+t('upgrade',{b:t('bld')[lv]}));renderStandings();}done(false);}
   else{if(o==null&&pos>0){S.owner[pos]=pi;S.level[pos]=1;SFX.claim();burst('🏠',t('claim',{n:pos+1}),'+1'+t('score'),{small:true,ms:1300});drawOwners();why('🏠 '+t('claim',{n:pos+1}));renderStandings();}done(false);}
 }
 // station: pick what to ride. Kickboard and bus are always there; the train needs a ★★ word (any word in kid mode); the rocket needs a quiz.
@@ -1401,7 +1435,7 @@ function finish(pi,extraTurn){
   if(!extraTurn)S.turn=nextOf(pi);
   setTimeout(startTurn,S.finalRound?1600:700);
 }
-function showCard(k,cb){stopListening();const c=T[S.lang].cards[k];$('cardttl').textContent=c.t;$('carddesc').textContent=c.d;$('overlay').hidden=false;$('cardok').onclick=()=>{SFX.tap();$('overlay').hidden=true;why('? '+c.t);cb();};}
+function showCard(k,cb){stopListening();const c=T[S.lang].cards[k];SFX.whoosh();say(c.t+'! '+c.d);$('cardttl').textContent=c.t;$('carddesc').textContent=c.d;$('overlay').hidden=false;$('cardok').onclick=()=>{SFX.tap();$('overlay').hidden=true;why('? '+c.t);cb();};}
 $('accept').onclick=commit;
 $('override').onclick=()=>{if(pending&&pending.soft){pending.ok=true;pending.soft=false;commit();}};
 $('pass').onclick=()=>{
@@ -1425,7 +1459,7 @@ $('typed').addEventListener('keydown',e=>{if(e.key==='Enter')$('typego').onclick
 function win(i){
   S.phase='end';clearInterval(timerId);stopListening();SFX.win();const p=S.players[i];
   $('turncard').hidden=true;$('wincard').hidden=false;
-  $('winchar').innerHTML=charSVG(CHARS[p.ch],120);$('wintitle').textContent=t('win',{n:p.name});
+  $('winchar').innerHTML=charSVG(CHARS[p.ch],120);$('wintitle').textContent=t('win',{n:p.name});say(t('win',{n:p.name}));
   const avg=p.times.length?(p.times.reduce((a,b)=>a+b,0)/p.times.length).toFixed(1):'0';
   const lands=Object.values(S.owner).filter(o=>o===i).length;
   S.wins[i]++;S.lastGoal=i;why('🏁 '+t('goalPts'));
@@ -1438,7 +1472,7 @@ function win(i){
 function finale(w){
   S.phase='end';clearInterval(timerId);stopListening();$('overlay').hidden=true;
   const P=S.players;
-  $('ftitle').textContent=t('finalWin',{n:P[w].name});
+  $('ftitle').textContent=t('finalWin',{n:P[w].name});SFX.music.duck(true);setTimeout(()=>say(t('finalWin',{n:P[w].name})),1800);
   $('champface').innerHTML=charSVG(CHARS[P[w].ch],220);$('champname').textContent=P[w].name;
   $('losers').innerHTML=others(w).map(i=>`<div class="loser"><div class="face">${charSVG(CHARS[P[i].ch],NP()>2?84:110)}</div><div class="claps">👏</div><div class="pname">${P[i].name}</div></div>`).join('');
   $('fscore').textContent=P.map((p,i)=>`${p.name} ${scoreOf(i)}${t('score')}`).join(' : ');
@@ -1449,8 +1483,19 @@ function finale(w){
 }
 $('fagain').onclick=()=>{$('finale').hidden=true;toSetup();};
 let burstId;
+const VOICE={on:true,speaking:false,until:0,last:'',lastAt:0};
+try{VOICE.on=localStorage.getItem('wcr-voice')!=='0';}catch(e){}
+const voiceBusy=()=>VOICE.speaking||performance.now()<VOICE.until;
+function say(txt){
+  if(!VOICE.on||SFX.isMuted()||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+  txt=String(txt||'').replace(/\(으\)로/g,'로').replace(/★★★/g,'어려운 말 ').replace(/★★/g,'사전 단어 ').replace(/★/g,'쉬운 말 ').replace(/−/g,S.lang==='ko'?'마이너스 ':'minus ').replace(/[^\p{L}\p{N}\s!?.,+~-]/gu,' ').replace(/\s+/g,' ').trim();
+  if(!txt)return;const now=performance.now();if(txt===VOICE.last&&now-VOICE.lastAt<4000)return;VOICE.last=txt;VOICE.lastAt=now;
+  try{const u=new SpeechSynthesisUtterance(txt);u.lang=S.lang==='ko'?'ko-KR':'en-US';u.rate=1.12;u.pitch=1.15;
+    const end=()=>{VOICE.speaking=false;VOICE.until=performance.now()+300;};u.onend=end;u.onerror=end;
+    speechSynthesis.cancel();VOICE.speaking=true;speechSynthesis.speak(u);setTimeout(()=>{if(VOICE.speaking)end();},Math.min(7000,1200+txt.length*170));}catch(e){VOICE.speaking=false;}
+}
 function burst(word,line,total,opts){
-  opts=opts||{};const el=$('burst');el.hidden=false;el.className='burst'+(opts.small?' small':'');
+  opts=opts||{};if(opts.small&&line)say(line);const el=$('burst');el.hidden=false;el.className='burst'+(opts.small?' small':'');
   $('bword').textContent=word||'';$('bline').textContent=line||'';$('btotal').textContent=total||'';
   // re-trigger animations
   ['bword','bline','btotal'].forEach(id=>{const e=$(id);e.style.animation='none';e.offsetHeight;e.style.animation='';});
@@ -1493,6 +1538,7 @@ function handleFinal(cands){
 if(SR){rec=new SR();rec.interimResults=true;rec.continuous=!IOS;rec.maxAlternatives=5;
   rec.onstart=()=>{failStreak=0;micLog('start');};
   rec.onresult=e=>{
+    if(voiceBusy())return;   // the guide voice is talking: do not take it for the player's answer
     let interim='';
     for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
       if(r.isFinal){setLive('');const cands=[...r].map(a=>a.transcript.trim()).filter(Boolean);if(cands.length)handleFinal(cands);}
@@ -1520,6 +1566,9 @@ $('mic').onclick=()=>{
   if(autoMic)startListening();else{stopListening();$('hint').textContent=t('tapMic');}
 };
 $('retry').onclick=()=>{$('heard').classList.remove('show');pending=null;$('hint').textContent=listening?t('listening'):'';if(rec&&!micBlocked&&!listening)startListening();};
+{const mb=$('musicbtn'),vb=$('voicebtn');const paint=()=>{mb.style.opacity=SFX.music.isOn()?1:.35;vb.style.opacity=VOICE.on?1:.35;};paint();
+  mb.onclick=()=>{SFX.music.toggle();if(SFX.music.isOn()&&S.phase==='play')SFX.music.start();paint();};
+  vb.onclick=()=>{VOICE.on=!VOICE.on;try{localStorage.setItem('wcr-voice',VOICE.on?'1':'0');}catch(e){}if(VOICE.on)say(S.lang==='ko'?'안내 음성을 켰어요':'Voice guide on');else if(window.speechSynthesis)speechSynthesis.cancel();paint();};}
 $('mute').textContent=SFX.isMuted()?'🔇':'🔊';$('mute').onclick=()=>{$('mute').textContent=SFX.toggle()?'🔇':'🔊';};
 initPickHandlers();applyLang();
 </script>
