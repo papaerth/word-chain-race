@@ -968,7 +968,7 @@ let timerId=null,pending=null,rec=null,listening=false;
 const HOWTO={
  ko:[
   {h:'끝 글자로 이어 말해요',html:'<div class="chain"><span>사<u>과</u></span><i>→</i><span><u>과</u><u style="color:var(--accent)">자</u></span><i>→</i><span><u style="color:var(--accent)">자</u>동차</span></div>',p:'두 글자 이상, 한 번 나온 말은 다시 못 써요. 표준국어대사전에 있는 말만 돼요. 시간 제한은 없어요.'},
-  {h:'어려운 말일수록 멀리',rows:[['★','쉬운 말','1칸'],['★★','사전에 있는 말','2칸 · +1점'],['★★★','4글자 이상','3칸 · +2점 · 깃발'],['⚡','5초 안에 말하면','+1칸']],p:'아이 모드: ★ 쉬운 말도 +1점, ★★만 말해도 깃발, ⚡는 10초까지, 힌트 3번.'},
+  {h:'어려운 말일수록 멀리',rows:[['★','쉬운 말','1칸'],['★★','사전에 있는 말','2칸 · +1점'],['★★★','4글자 이상','3칸 · +2점 · 깃발'],['⚡','5초 안에 말하면','+1칸']],p:'아이 모드: ★ 쉬운 말도 +1점, 1등이 아닐 때는 ★★만 말해도 깃발, ⚡는 10초까지, 힌트 3번.'},
   {h:'멈출 칸은 내가 골라요',html:'<div class="minitiles"><span>🙂</span><span class="r">1</span><span class="r">2</span><span class="r">3</span></div>',p:'얻은 칸 수는 최대예요. 빈 땅에 설지, 내 집을 키울지, 상대 호텔을 피할지 골라요.'},
   {h:'땅을 키워요',html:'<div class="grow"><div>🏠<small>1점</small></div><i>→</i><div>🏢<small>2점</small></div><i>→</i><div>🏨<small>3점</small></div></div>',p:'빈 칸에 멈추면 내 집이 생겨요. 내 집에 또 멈추면 빌딩, 호텔로 커져요.'},
   {h:'남의 땅에 멈추면 통행 퀴즈',rows:[['🏠','아무 말이나 하면 통과','실패 −1칸'],['🏢','★★ 이상을 말하면 통과 +1점','실패 −2칸'],['🏨','★★★를 말하면 통과 +2점','실패 −3칸'],['⏱','10초 안에 (아이 모드 20초)','']],p:'건물이 클수록 어렵지만, 통과하면 점수를 받아요.'},
@@ -1311,7 +1311,7 @@ function commit(){
   const wp=wordPoints(pi,a);if(wp){S.bonusPts[pi]+=wp;why(t('gradeName')[a-1]+' “'+pending.word+'”');renderStandings();}
   burst(pending.word,line+(wp?' · '+t('wordPts',{n:wp}):''),(S.lang==='ko'?`최대 ${total}칸!`:`Up to ${total}!`),{ms:1900});
   SFX.count(total);
-  const hard=a===3||(p.kid&&a>=2);   // bonus flag: ★★★ for everyone, ★★ already counts in kid mode
+  const hard=a===3||(p.kid&&a>=2&&others(pi).some(o=>scoreOf(o)>=scoreOf(pi)));   // bonus flag: ★★★ for everyone, ★★ already counts in kid mode
   setTimeout(()=>chooseStop(pi,total,to=>moveToken(pi,to,()=>setTimeout(()=>land(pi,false,hard),350))),1300);
 }
 function land(pi,fromCard,hard,pushed){
