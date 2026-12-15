@@ -102,20 +102,24 @@ header .lang{margin-left:auto}
 #board .plaque{font-family:var(--display);font-size:24px;fill:#2b2340}
 #board .cname{font-family:var(--display);font-size:11px;fill:#2b2340}
 #board .cpos{font-family:var(--display);font-size:14px;fill:#ff6b4a}
-.token{transition:transform .17s cubic-bezier(.3,1.4,.5,1)}
+.token{transition:transform .24s cubic-bezier(.35,.1,.4,1)}
 .pickring{fill:rgba(255,211,61,.35);stroke:#ff6b4a;stroke-width:3;cursor:pointer;animation:ring 1s ease-in-out infinite}
 .pickring.flag{fill:rgba(79,182,255,.3);stroke:#2a7fc4}
 .tile{cursor:pointer}
 @keyframes ring{0%,100%{stroke-width:3;opacity:1}50%{stroke-width:6;opacity:.6}}
-.hopper.hop{animation:hop .18s ease-out}
-@keyframes hop{0%{transform:translateY(0)}45%{transform:translateY(-16px)}100%{transform:translateY(0)}}
+.hopper,.tshadow{transform-box:fill-box;transform-origin:50% 100%}
+.tshadow{transform-origin:50% 50%}
+.hopper.hop{animation:hop .27s linear}
+@keyframes hop{0%{transform:translateY(0) scale(1.18,.8)}18%{transform:translateY(-14px) scale(.9,1.12)}45%{transform:translateY(-30px) scale(.96,1.05)}72%{transform:translateY(-12px) scale(.96,1.05)}90%{transform:translateY(0) scale(1.2,.78)}100%{transform:translateY(0) scale(1,1)}}
+.tshadow.hop{animation:hopsh .27s linear}
+@keyframes hopsh{0%,100%{transform:scale(1);opacity:.3}45%{transform:scale(.55);opacity:.14}}
 .bob{animation:bob 3.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .spin{animation:spin 14s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 .rise{animation:rise .45s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:50% 100%}
 @keyframes rise{0%{transform:scale(.2)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.hopper.hop,.bob,.spin,.rise{animation:none}}
+@media (prefers-reduced-motion:reduce){.hopper.hop,.tshadow.hop,.bob,.spin,.rise{animation:none}}
 @media (prefers-reduced-motion:reduce){.pickring{animation:none}}
 .own{transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){.token{transition:none}}
@@ -579,7 +583,7 @@ const tokOff=()=>NP()<=2?[[-12,-10],[12,-10]]:[[-13,-13],[13,-13],[-13,9],[13,9]
 function tokPt(i,pos){const {cx,cy}=center(pos);const o=tokOff()[i];return PJ(cx+o[0]*TS,cy+o[1]*TS,TH);}
 function drawBoard(){
   const svg=$('board');let s='';
-  svg.setAttribute('viewBox','-32 2 544 448');
+  clearTimeout(camOut);cancelAnimationFrame(camRaf);camRaf=0;cam=VB0.slice();camT=VB0.slice();svg.setAttribute('viewBox',VB0.join(' '));
   s+=`<defs><linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#fff6dc"/></linearGradient>
   <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5230"/><stop offset="1" stop-color="#4f331c"/></linearGradient>
   <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -628,7 +632,7 @@ function drawBoard(){
   {const {cx,cy}=center(N-1);s+=stand(cx+17*TS,cy-8*TS,TS,`<g transform="translate(0 -34)"><rect x="-1.5" width="3" height="34" fill="#2b2340"/><path d="M1.5 0h22l-5 7 5 7h-22z" fill="#ff6b4a"/><path d="M1.5 0h5.5v4.7h-5.5zM12.5 0h5.5v4.7h-5.5zM7 4.7h5.5v4.6H7zM18 4.7h5.5v4.6H18zM1.5 9.3h5.5V14h-5.5zM12.5 9.3h5.5V14h-5.5z" fill="#2b2340" opacity=".55"/></g>`,TH,'pointer-events="none"');}
   s+=`<g id="picks"></g><g id="tokens" pointer-events="none"></g>`;svg.innerHTML=s;
   const tk=.9*Math.max(.72,TS);
-  $('tokens').innerHTML=S.players.map((p,i)=>`<g class="token" id="tok${i}"><g class="hopper"><ellipse cx="0" cy="0" rx="${15*tk}" ry="${5*tk}" fill="#2b2340" opacity=".28"/><g transform="translate(0 ${-25*tk}) scale(${tk})">${charSVG(CHARS[p.ch],60).replace('<svg','<svg x="-30" y="-30"')}</g></g></g>`).join('');
+  $('tokens').innerHTML=S.players.map((p,i)=>`<g class="token" id="tok${i}"><ellipse class="tshadow" cx="0" cy="0" rx="${15*tk}" ry="${5*tk}" fill="#2b2340" opacity=".3"/><g class="hopper"><g transform="translate(0 ${-25*tk}) scale(${tk})">${charSVG(CHARS[p.ch],60).replace('<svg','<svg x="-30" y="-30"')}</g></g></g>`).join('');
   placeTokens();drawOwners();renderCenter();
 }
 function renderCenter(){
@@ -675,11 +679,25 @@ function chooseFlag(pi,cb){
 function resolveFlag(i){if(!flagging)return;const f=flagging;if(i!=null&&!f.set.has(i))return;flagging=null;$('picks').innerHTML='';$('maxbtn').hidden=true;
   if(i!=null){S.owner[i]=f.pi;S.level[i]=1;SFX.claim();burst('🚩',t('claim',{n:i+1}),'+1'+t('score'),{small:true,ms:1200});drawOwners();why('🚩 '+t('whyFlag'));renderStandings();}
   f.cb();}
+// camera: while a token moves the view zooms in on it and follows every hop, then glides back to the whole board
+const VB0=[-32,2,544,448];let cam=VB0.slice(),camT=VB0.slice(),camRaf=0,camOut=0;
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function camTick(){let d=0;for(let k=0;k<4;k++){const e=camT[k]-cam[k];cam[k]+=e*.15;d+=Math.abs(e);}
+  if(d<.6){cam=camT.slice();camRaf=0;}else camRaf=requestAnimationFrame(camTick);
+  $('board').setAttribute('viewBox',cam.map(v=>v.toFixed(1)).join(' '));}
+function camTo(v){camT=v;if(!camRaf)camRaf=requestAnimationFrame(camTick);}
+function camFollow(pi){if(calm())return;clearTimeout(camOut);const q=tokPt(pi,S.players[pi].pos);const w=236,h=w*VB0[3]/VB0[2];
+  camTo([Math.max(VB0[0],Math.min(VB0[0]+VB0[2]-w,q.x-w/2)),Math.max(VB0[1]-24,Math.min(VB0[1]+VB0[3]-h,q.y-30-h/2)),w,h]);}
+function camHome(){clearTimeout(camOut);camOut=setTimeout(()=>camTo(VB0.slice()),500);}
 function moveToken(pi,to,cb){
   const p=S.players[pi];const dir=to>p.pos?1:-1;
-  const step=()=>{if(p.pos===to){cb&&cb();return;}p.pos+=dir;placeTokens();{const h=$('tok'+pi).firstElementChild;h.classList.remove('hop');h.getBoundingClientRect();h.classList.add('hop');}SFX.hop();setTimeout(step,190);};
-  step();
+  if(p.pos===to){cb&&cb();return;}
+  const el=$('tok'+pi);$('tokens').appendChild(el);
+  const step=()=>{if(p.pos===to){camHome();cb&&cb();return;}p.pos+=dir;placeTokens();$('tokens').appendChild(el);camFollow(pi);
+    el.querySelectorAll('.hopper,.tshadow').forEach(h=>{h.classList.remove('hop');h.getBoundingClientRect();h.classList.add('hop');});SFX.hop();setTimeout(step,270);};
+  camFollow(pi);setTimeout(step,calm()?0:320);
 }
+
 function drawOwners(){for(let i=0;i<N;i++){const o=S.owner[i];const g=$('own'+i);if(!g)continue;g.setAttribute('opacity',o==null?0:1);if(o!=null){const b=building(S.level[i]||1,S.players[o].ch);const k=g.dataset.k!==o+'-'+(S.level[i]||1);g.dataset.k=o+'-'+(S.level[i]||1);g.innerHTML=`<g class="${k?'rise':''}"><ellipse cx="2" cy="8" rx="16" ry="4.5" fill="#2b2340" opacity=".25"/><g transform="translate(2.8 -1.4)" style="filter:brightness(.6)">${b}</g>${b}</g>`;}else{g.innerHTML='';g.dataset.k='';}}}
 // ---------- sound effects: synthesized, no files; everything plays after a tap so autoplay rules are satisfied ----------
 const SFX=(()=>{
