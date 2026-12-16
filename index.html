@@ -41,6 +41,8 @@ header h1{font-size:1.45rem;color:var(--accent);white-space:nowrap}
 .lang{display:flex;gap:4px;background:var(--paper);border-radius:999px;padding:3px;box-shadow:0 2px 0 var(--line)}
 .lang button{padding:5px 9px;border-radius:999px;box-shadow:none;font-size:.85rem;white-space:nowrap}
 .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.kidchip{font:inherit;font-size:.72rem;border:2px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:1px 7px;cursor:pointer;flex:none}
+.kidchip.on{border-color:var(--accent);color:var(--accent);background:#fff3ee}
 .mute{padding:4px 8px;border-radius:999px;font-size:1rem;box-shadow:0 2px 0 var(--line);flex:none}
 header .lang{margin-left:auto}
 .card{background:var(--paper);border-radius:20px;padding:16px;box-shadow:0 4px 0 var(--line)}
@@ -859,6 +861,7 @@ function chooseStop(pi,n,cb){
 }
 function resolveChoice(i){if(!choosing)return;const c=choosing;if(i<=c.from||i>c.max)return;choosing=null;$('picks').innerHTML='';$('maxbtn').hidden=true;SFX.tap();c.cb(i);}
 function initPickHandlers(){
+  $('standings').addEventListener('click',e=>{const b=e.target.closest('.kidchip');if(!b)return;const p=S.players[+b.dataset.k];p.kid=!p.kid;SFX.tap();toast(p.name+' · '+t('kid')+' '+(p.kid?(S.lang==='ko'?'켬':'on'):(S.lang==='ko'?'끔':'off')));renderStandings();});
   $('viewbtn').onclick=()=>{if(B3.on){b3Off(false);}else{try{localStorage.removeItem('wcr-flat');}catch(e){}B3.ok=null;B3.frames=0;B3.slow=0;drawBoard();}SFX.tap();};
   $('board').addEventListener('click',e=>{const el=e.target.closest('.pickring,.tile');if(!el)return;const i=+el.dataset.i;
     if(choosing)resolveChoice(i);else if(flagging)resolveFlag(i);});
@@ -1249,7 +1252,7 @@ function renderStandings(){
   lastScores=sc;
   $('feed').innerHTML=feed.map(f=>`<span class="${f.neg?'neg':''}">${f.txt}</span>`).join('');
   $('maplbl')&&($('maplbl').textContent=t('map')+(S.round>1?' · '+t('round')+' '+S.round:''));
-  $('standings').innerHTML=S.players.map((p,i)=>{const lands=Object.values(S.owner).filter(o=>o===i).length;return `<div class="${i===S.turn?'active':''}">${charSVG(CHARS[p.ch],30)}<span>${p.name}</span><b>${p.pos+1}</b><span style="font-size:.8rem">⚑${lands} · <b style="font-size:1rem;color:var(--accent)">${sc[i]}</b>/${GOAL}</span>${S.freepass[i]?'<span title="toll pass">🎫</span>':''}<i class="pbar"><i style="width:${Math.min(100,sc[i]/GOAL*100)}%"></i></i>${deltaShow[i]&&deltaShow[i].until>performance.now()?`<em class="delta ${deltaShow[i].d<0?'neg':''}">${deltaShow[i].d>0?'+':''}${deltaShow[i].d}</em>`:''}</div>`;}).join('');
+  $('standings').innerHTML=S.players.map((p,i)=>{const lands=Object.values(S.owner).filter(o=>o===i).length;return `<div class="${i===S.turn?'active':''}">${charSVG(CHARS[p.ch],30)}<span>${p.name}</span><button class="kidchip${p.kid?' on':''}" data-k="${i}" title="${t('kid')}">🧒 ${p.kid?(S.lang==='ko'?'켬':'on'):(S.lang==='ko'?'끔':'off')}</button><b>${p.pos+1}</b><span style="font-size:.8rem">⚑${lands} · <b style="font-size:1rem;color:var(--accent)">${sc[i]}</b>/${GOAL}</span>${S.freepass[i]?'<span title="toll pass">🎫</span>':''}<i class="pbar"><i style="width:${Math.min(100,sc[i]/GOAL*100)}%"></i></i>${deltaShow[i]&&deltaShow[i].until>performance.now()?`<em class="delta ${deltaShow[i].d<0?'neg':''}">${deltaShow[i].d>0?'+':''}${deltaShow[i].d}</em>`:''}</div>`;}).join('');
 }
 function renderLog(){$('log').innerHTML=S.history.filter(h=>!h.pass).map(h=>{const m=MEAN[S.lang][h.word]||meanCache[S.lang+':'+h.word]||'';return `<span title="${m}">${h.word}</span>`;}).join('');}
 function renderHintBtn(){const p=S.players[S.turn];const b=$('sos');const free=isLast(S.turn);b.textContent='🆘 '+t('sosBtn')+(free?' ♥':p.hints>0?' ×'+p.hints:'');b.disabled=!free&&p.hints<=0;}
