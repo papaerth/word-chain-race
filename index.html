@@ -55,6 +55,8 @@ details.more>summary::after{content:' ▾'}details.more[open]>summary::after{con
 .placechip{font:inherit;font-size:.72rem;line-height:1.15;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 2px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .placechip span{font-size:1.5rem;line-height:1}
 .placechip.on{border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:#fff7d6}
+.placetip{font-size:.82rem;color:var(--muted);text-align:center;margin:2px 0 4px}
+.placetip b{color:var(--accent);font-weight:400;font-family:var(--display)}
 .kidchip{font:inherit;font-size:.72rem;border:2px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:1px 7px;cursor:pointer;flex:none}
 .ftip{margin-top:10px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:.95rem;max-width:90%}
 .ftip:empty{display:none}
@@ -395,6 +397,7 @@ details.scorehelp summary{cursor:pointer;font-family:var(--display);color:var(--
     <div class="who" id="who"></div>
     <div class="need"><span class="lbl" id="needlbl"></span><span class="syl" id="syl"></span></div>
     <div class="lastword" id="lastword"></div>
+    <div class="placetip" id="placetip"></div>
     <div class="riddle" id="riddle" hidden></div>
     <button class="mic" id="mic" aria-label="speak"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11h-2z"/></svg></button>
     <div class="hint" id="hint"></div>
@@ -571,6 +574,7 @@ WORDS.ko.forEach(w=>KIDPART.add(w));
 function hintWord(){ // kid list first; then any dictionary noun of 2–3 syllables that starts with the needed syllable
   if(S.trap===S.turn&&S.riddle&&S.riddle.free)return S.riddle.w;
   const req=required();const fits=w=>check(w).ok; // a hint must pass the very same test as a spoken word (2+ syllables, right start, unused, not a dead end)
+  if(S.lang==='ko'){const pw=[...PWSET[PLACES[PLACE].id]].filter(fits);if(pw.length)return pw[Math.floor(Math.random()*pw.length)];}   // a word that belongs to the place, when one fits
   let ok=WORDS[S.lang].filter(fits);
   if(!ok.length&&S.lang==='ko'&&NOUNS&&req){
     // tier 2: dictionary words of 2–3 syllables built from kid-friendly parts (종+소리, 나무+꾼), tier 3: any 2–3 syllable dictionary word
@@ -703,12 +707,15 @@ const PLACES=[
  {id:'city',e:'🏙️',ko:'도시',en:'City',sky:'linear-gradient(#a9c9ff,#ffe3c2)',table:'#555b6e',rim:'#3f4456',floor:'#d9dde6',line:'#b9bfcc'},
  {id:'farm',e:'🚜',ko:'농장',en:'Farm',sky:'linear-gradient(#aee3ff,#f3ffe0)',table:'#8a5a3c',rim:'#6b4a2b',floor:'#cfeea0',line:'#a9d67a'},
  {id:'candy',e:'🍭',ko:'과자 나라',en:'Candy land',sky:'linear-gradient(#ffd6ec,#fff3c9)',table:'#c9568f',rim:'#a53e74',floor:'#ffe3f1',line:'#ffc2de'}];
+const PLACEWORDS={"park": "가면 곡예 공주 광대 궁전 그네 기린 기차 깃발 나팔 놀이터 도시락 동물원 롤러코스터 마술 마술사 마차 매표소 미끄럼틀 바이킹 분수 불꽃놀이 사자 사진 서커스 소풍 솜사탕 시소 아이스크림 열기구 왕자 요술 원숭이 인형 입장권 줄타기 축제 카메라 코끼리 팝콘 퍼레이드 폭죽 풍선 핫도그 회전목마", "beach": "갈매기 갯벌 고래 구명조끼 그물 꽃게 낚시 낚싯대 돌고래 돛단배 등대 모래 모래사장 모래성 물결 물놀이 물안경 미역 밀물 바다 바닷가 바닷물 방파제 부두 불가사리 새우 소라 수박 수영 수영복 썰물 야자수 어부 여름 요트 잠수 조개 조약돌 튜브 파도 파라솔 항구 해녀 해변 해수욕장 해안 햇빛", "space": "궤도 금성 달나라 로켓 망원경 목성 반달 발사 별똥별 별빛 별자리 보름달 북극성 북두칠성 블랙홀 비행접시 수성 외계인 우주 우주복 우주선 우주여행 우주인 운석 월식 위성 유성 은하 은하수 인공위성 일식 중력 지구 천문대 천체 초승달 탐사 태양 태양계 토성 하늘 행성 혜성 화성", "snow": "겨울 겨울밤 겨울잠 고드름 군고구마 굴뚝 난로 남극 내복 눈길 눈꽃 눈밭 눈보라 눈사람 눈송이 눈싸움 눈썰매 목도리 북극 북극곰 붕어빵 빙판 빙하 산타 선물 성탄절 순록 스노보드 스케이트 스키 썰매 양말 얼음 얼음판 온돌 이글루 장갑 첫눈 코코아 크리스마스 털모자 털장갑 트리 펭귄 함박눈", "jungle": "강물 개구리 거미 고사리 공룡 나비 나침반 덩굴 도마뱀 동굴 뗏목 맹수 멸종 밀림 바나나 박쥐 발자국 보물 사냥 악어 앵무새 야자수 열대 용암 원숭이 원시림 원시인 육식 익룡 정글 지도 창살 초식 카멜레온 코뿔소 탐험 탐험가 통나무 티라노사우루스 파인애플 폭포 표범 하마 호랑이 화산 화석", "desert": "가뭄 갈증 나침반 낙타 대상 대추야자 더위 도마뱀 독수리 모닥불 모래 모래밭 모래시계 무덤 물통 미라 밤하늘 방울뱀 별빛 보물 사막 상형문자 선인장 스핑크스 신기루 야자수 양탄자 여우 오아시스 우물 유목민 유적 이집트 전갈 지평선 천막 터번 파라오 피라미드 항아리 햇볕 황무지", "sea": "가오리 갈치 거북이 고등어 고래 꽃게 난파선 다시마 돌고래 말미잘 멸치 문어 물개 물고기 물방울 미역 바다거북 바다표범 보물 복어 불가사리 비늘 산호 상어 새우 성게 소라 수족관 심해 아가미 아귀 오징어 용궁 인어 잠수부 잠수함 조개 지느러미 진주 참치 해마 해삼 해초 해파리", "city": "가로등 가로수 간판 건물 경찰서 고속도로 골목 공원 광장 극장 놀이터 다리 도로 도서관 도시 마트 미술관 박물관 백화점 버스 병원 분수 빌딩 사거리 소방서 시장 시청 식당 신호등 아파트 엘리베이터 영화관 우체국 육교 은행 인도 자동차 전망대 정류장 주차장 지하철 차도 카페 택시 터널 편의점 학교 횡단보도", "farm": "감자 강아지 거위 건초 고구마 고양이 과수원 농부 농사 농장 달걀 당근 당나귀 돼지 딸기 망아지 목장 물뿌리개 배추 병아리 보리 사과 송아지 수탉 수확 씨앗 암탉 염소 오리 옥수수 외양간 우유 울타리 젖소 채소 추수 치즈 텃밭 토끼 토마토 트랙터 포도 풍차 허수아비 헛간 호미 호박 황소", "candy": "간식 과자 과자점 군것질 꽈배기 꿀떡 단맛 도넛 디저트 딸기 마카롱 바나나 붕어빵 비스킷 빙수 빵집 사탕 설탕 솜사탕 시럽 식빵 아이스크림 약과 엿가락 와플 우유 제과점 젤리 찹쌀떡 체리 초콜릿 카스텔라 캐러멜 컵케이크 케이크 쿠키 크림 팬케이크 푸딩 한과 호떡"};
+const PWSET={};for(const k in PLACEWORDS)PWSET[k]=new Set(PLACEWORDS[k].split(' '));
+const placeWord=w=>PWSET[PLACES[PLACE].id].has(w);
 let PLACE=0;try{PLACE=Math.max(0,PLACES.findIndex(p=>p.id===localStorage.getItem('wcr-place')));}catch(e){}
 function renderPlaces(){const el=$('places');if(!el)return;$('placelbl').textContent=S.lang==='ko'?'대결 장소':'Place';
   el.innerHTML=PLACES.map((p,i)=>`<button class="placechip${i===PLACE?' on':''}" data-p="${i}"><span>${p.e}</span>${p[S.lang]}</button>`).join('');}
 function placeProps(T,sc,add,M){
   const id=PLACES[PLACE].id;
-  const G=(x,z,k,y)=>{const g=new T.Group();g.position.set(x,y==null?.27:y,z);g.scale.setScalar(k||1);sc.add(g);return g;};
+  const G=(x,z,k,y)=>{const g=new T.Group();g.position.set(x,y==null?.27:y,z);g.scale.setScalar(k||1);sc.add(g);if(z===1.5&&Math.abs(x)<1.5&&y==null&&!B3.center){B3.center=g;g.userData.k=k||1;}return g;};
   const sph=(r,c,x,y,z,g,o)=>add(new T.SphereGeometry(r,16,12),M(c,o),x,y,z,g);
   const cyl=(rt,rb,h,c,x,y,z,g,seg)=>add(new T.CylinderGeometry(rt,rb,h,seg||14),M(c),x,y,z,g);
   const cone=(r,h,c,x,y,z,g,seg)=>add(new T.ConeGeometry(r,h,seg||14),M(c),x,y,z,g);
@@ -745,7 +752,7 @@ function placeProps(T,sc,add,M){
     rock(-14.8,6,.8,'#c9b08a');rock(6,15.2,.6,'#c9b08a');
   }
   else if(id==='space'){
-    {const g=G(-13.4,-8,1.15);cyl(.9,.9,3.6,'#fff',0,3.2,0,g);cone(.9,1.7,'#ff6b4a',0,5.85,0,g);glow(new T.SphereGeometry(.38,12,8),'#6cc3ff',0,3.9,.82,g);for(let i=0;i<3;i++){const a=i*2.094;const f=box(.15,1.6,1.1,'#ff6b4a',Math.cos(a)*1,1.9,Math.sin(a)*1,g);f.rotation.y=-a;}const fl=glow(new T.ConeGeometry(.7,1.4,10),'#ffb000',0,.75,0,g);fl.rotation.x=Math.PI;B3.anim.push(t=>{fl.scale.y=1+Math.sin(t*20)*.2;});}
+    {const g=G(-13.4,-8,1.15);B3.rocket=g;cyl(.9,.9,3.6,'#fff',0,3.2,0,g);cone(.9,1.7,'#ff6b4a',0,5.85,0,g);glow(new T.SphereGeometry(.38,12,8),'#6cc3ff',0,3.9,.82,g);for(let i=0;i<3;i++){const a=i*2.094;const f=box(.15,1.6,1.1,'#ff6b4a',Math.cos(a)*1,1.9,Math.sin(a)*1,g);f.rotation.y=-a;}const fl=glow(new T.ConeGeometry(.7,1.4,10),'#ffb000',0,.75,0,g);fl.rotation.x=Math.PI;B3.anim.push(t=>{fl.scale.y=1+Math.sin(t*20)*.2;});}
     {const g=G(14.6,-4,1,0);sph(2,'#ffb84d',0,10,0,g);const r=add(new T.TorusGeometry(3.1,.22,8,36),M('#ffe9a0'),0,10,0,g);r.rotation.x=1.25;B3.anim.push(t=>{g.position.y=Math.sin(t*.9)*.5;g.rotation.y=t*.2;});}
     {const g=G(13,12.4,1,0);const b=sph(2.4,'#aab2c5',0,6,0,g);b.scale.y=.28;glow(new T.SphereGeometry(1.1,14,10,0,Math.PI*2,0,Math.PI/2),'#8ff0ff',0,6.2,0,g);for(let i=0;i<6;i++){const a=i*Math.PI/3;glow(new T.SphereGeometry(.2,8,6),i%2?'#ffd34d':'#ff6b4a',Math.cos(a)*2,5.9,Math.sin(a)*2,g);}const beam=new T.Mesh(new T.ConeGeometry(2,5.4,16,1,true),new T.MeshBasicMaterial({color:'#b8fff0',transparent:true,opacity:.22}));beam.position.set(0,3,0);g.add(beam);B3.anim.push(t=>{g.position.y=Math.sin(t*1.6)*.4;g.rotation.y=t*.8;});}
     {const g=G(0,10.6,1);for(const[x,z,r]of[[0,0,2.6],[-4,1,1.3],[3.6,-1,1.6]]){const c=add(new T.TorusGeometry(r,.3,8,24),M('#8f93a6'),x,.2,z,g);c.rotation.x=Math.PI/2;cyl(r-.2,r-.2,.1,'#9fa3b6',x,.06,z,g,24);}cyl(.06,.06,2.6,'#fff',0,1.3,0,g,6);box(1.3,.8,.05,'#4fb6ff',.65,2.2,0,g);}
@@ -940,7 +947,7 @@ function b3Build(){
     cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();const m=new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));B3.ray.setFromCamera(m,B3.cam);
       const hit=B3.ray.intersectObjects(B3.tiles,false)[0];if(!hit)return;const i=hit.object.userData.i;if(choosing)resolveChoice(i);else if(flagging)resolveFlag(i);});}
   if(B3.sc)B3.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map&&!m.map.userData.keep)m.map.dispose();m.dispose();});});
-  const sc=B3.sc=new T.Scene();B3.tiles=[];B3.rings=[];B3.bld={};B3.anim=[];B3.tw=[];B3.tg=[];B3.follow=null;
+  const sc=B3.sc=new T.Scene();B3.tiles=[];B3.rings=[];B3.bld={};B3.anim=[];B3.tw=[];B3.tg=[];B3.follow=null;B3.center=null;B3.rocket=null;B3.parts=[];B3.pulse=null;B3.launch=0;
   const M=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o||{}));
   const add=(g,m,x,y,z,par,noCast)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!noCast;o.receiveShadow=true;(par||sc).add(o);return o;};
   B3.M=M;B3.add=add;
@@ -1002,7 +1009,8 @@ function b3Owners(){
 function b3Frame(now){
   requestAnimationFrame(b3Frame);if(!B3.on||$('boardcard').hidden)return;
   const cv=$('b3'),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(B3.cw!==w||B3.chh!==h){B3.cw=w;B3.chh=h;B3.r.setSize(w,h,false);}
-  const dt=Math.min(.1,(now-B3.last)/1000);B3.last=now;const t=(now-B3.t0)/1000,T=THREE;
+  const dt=Math.min(.1,(now-B3.last)/1000);B3.last=now;B3.ta=(B3.ta||0)+dt*(now<(B3.boost||0)?3.5:1);const t=B3.ta,T=THREE;
+  b3Fx(now,dt);
   // a slow device falls back to the drawn board by itself
   if(B3.frames<90&&!/force3d=1/.test(location.search)){B3.frames++;B3.slow+=dt;if(B3.frames===90&&B3.slow/90>.06){b3Off(true);return;}}
   if(!calm())B3.anim.forEach(f=>f(t));
@@ -1015,6 +1023,25 @@ function b3Frame(now){
   for(const i in B3.bld){const g=B3.bld[i];if(g&&g.userData.born){const a=Math.min(1,(now-g.userData.born)/450),e=1+2.2*Math.pow(a-1,3)+1.2*Math.pow(a-1,2);g.scale.setScalar(Math.max(.05,e));if(a>=1){g.scale.setScalar(1);g.userData.born=0;}}}
   B3.r.render(B3.sc,B3.cam);
   S.players.forEach((p,i)=>{const el=$('tok'+i);if(!el||!B3.tw[i])return;const q=B3.proj(B3.tw[i]);el.setAttribute('transform',`translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) scale(${(q.s*1.02).toFixed(3)})`);});
+}
+// the place answers what happens in the game: sparks, a hop of the big piece in the middle, everything speeding up for a moment
+const HOT={park:[[14.6,13,-4],['#ff6b4a','#ffd34d','#4fb6ff','#fff']],beach:[[11,1.5,-9],['#fff','#7fd9f0','#4fc3e8']],space:[[-13.4,8,-8],['#ffb000','#fff','#8ff0ff']],snow:[[0,10.5,1.5],['#fff','#ffd34d','#ff4d4d']],jungle:[[-13.2,6.5,-7.6],['#ff6b1a','#ffb000','#ff3b1a']],
+ desert:[[0,2,4.1],['#ff8a2a','#ffd34d','#fff']],sea:[[0,4,1.5],['#fff','#bfe9ff','#8ff0ff']],city:[[13.6,9,12.6],['#ff6b4a','#ffd34d','#5ccf7a','#4fb6ff']],farm:[[13.2,7,12.4],['#ffd34d','#e9c75a','#5ccf7a']],candy:[[0,13,1.5],['#ff4d6d','#ffd34d','#4fb6ff','#5ccf7a','#c86bff']]};
+function b3Burst(pos,cols,n,pow){const T=THREE;if(!B3.pgeo)B3.pgeo=new T.SphereGeometry(.2,6,5);for(let i=0;i<n;i++){const m=new T.Mesh(B3.pgeo,new T.MeshBasicMaterial({color:cols[i%cols.length],transparent:true}));m.position.set(pos[0],pos[1],pos[2]);
+    const a=Math.random()*6.283,u=Math.random()*2-1,r=Math.sqrt(1-u*u),sp=pow*(.5+Math.random()*.7);B3.sc.add(m);B3.parts.push({m,v:new T.Vector3(Math.cos(a)*r*sp,Math.abs(u)*sp+pow*.5,Math.sin(a)*r*sp),life:1.3+Math.random()*.6,max:1.9});}}
+function b3React(kind){
+  if(!B3.on||calm())return;const h=HOT[PLACES[PLACE].id],now=performance.now(),c=B3.center;
+  if(kind==='place'){B3.pulse={t0:now,kind};if(c)b3Burst([c.position.x,6,c.position.z],h[1],14,6);}
+  else if(kind==='hard'){B3.pulse={t0:now,kind};B3.boost=now+2600;b3Burst(h[0],h[1],30,9);if(B3.rocket)B3.launch=now;}
+  else if(kind==='goal'){B3.pulse={t0:now,kind};B3.boost=now+4200;[0,350,700].forEach((d,i)=>setTimeout(()=>{if(B3.on)b3Burst(i?[-12+Math.random()*24,10+Math.random()*4,-6+Math.random()*14]:h[0],h[1],32,10);},d));if(B3.rocket)B3.launch=now;}
+  else if(kind==='trap'){B3.pulse={t0:now,kind};if(c)b3Burst([c.position.x,2,c.position.z],['#9a9aa6','#c9c9d6'],10,4);}
+}
+function b3Fx(now,dt){
+  for(let i=B3.parts.length-1;i>=0;i--){const p=B3.parts[i];p.life-=dt;if(p.life<=0){B3.sc.remove(p.m);p.m.material.dispose();B3.parts.splice(i,1);continue;}p.v.y-=11*dt;p.m.position.addScaledVector(p.v,dt);p.m.material.opacity=Math.min(1,p.life/.6);}
+  const c=B3.center,pu=B3.pulse;if(c){const k=c.userData.k;if(pu){const u=(now-pu.t0)/(pu.kind==='goal'?1400:750);if(u>=1){B3.pulse=null;c.scale.setScalar(k);c.position.y=.27;c.rotation.z=0;}
+      else if(pu.kind==='trap'){c.rotation.z=Math.sin(u*38)*.09*(1-u);}
+      else{const s=Math.sin(u*Math.PI);c.scale.setScalar(k*(1+s*.2));c.position.y=.27+s*(pu.kind==='place'?.9:1.6);if(pu.kind==='goal')c.rotation.y+=dt*9;}}}
+  if(B3.rocket&&B3.launch){const u=(now-B3.launch)/2600,r=B3.rocket;if(u>=1){B3.launch=0;r.position.y=.27;}else{r.position.y=.27+(u<.6?Math.pow(u/.6,2)*34:34*(1-(u-.6)/.4));if(u<.6&&Math.random()<.5)b3Burst([r.position.x,r.position.y+.5,r.position.z],['#ffb000','#fff','#ff6b4a'],1,2);}}
 }
 function b3Off(auto){B3.on=false;B3.ok=false;try{localStorage.setItem('wcr-flat','1');}catch(e){}$('b3').style.display='none';$('board').classList.remove('b3');if(auto)toast(S.lang==='ko'?'기기가 느려서 가벼운 판으로 바꿨어요':'Switched to the light board');drawBoard();renderView();}
 function renderView(){const b=$('viewbtn');if(b){b.hidden=!window.THREE;b.textContent=B3.on?'2D':'3D';}}
@@ -1247,7 +1274,7 @@ const HOWTO={
   {h:'땅을 키워요',html:'<div class="grow"><div>🏠<small>1점</small></div><i>→</i><div>🏢<small>2점</small></div><i>→</i><div>🏨<small>3점</small></div></div>',p:'빈 칸에 멈추면 내 집이 생겨요. 내 집에 또 멈추면 빌딩, 호텔로 커져요.'},
   {h:'남의 땅에 멈추면 통행 퀴즈',rows:[['🏠','아무 말이나 하면 통과','실패 −1칸'],['🏢','보통 말(★★) 이상을 하면 통과 +1점','실패 −2칸'],['🏨','어려운 말(★★★)을 하면 통과 +2점','실패 −3칸'],['⏱','10초 안에 (아이 모드 15초) · 글자로 칠 때는 시계가 기다려요','']],p:'★는 글자 수가 아니라 말의 난이도예요. ★ 쉬운 말, ★★ 사전에 있는 보통 말, ★★★ 4글자 이상 어려운 말. 건물이 클수록 어렵지만, 통과하면 점수를 받아요.'},
   {h:'특별한 칸',rows:[['⭐','2칸 더 앞으로',''],['🍌','탈출 퀴즈: 20초 안에 뜻풀이·초성·연상 퀴즈 맞히기','실패 −2칸'],['?','찬스 카드 19종 (흉내말 도전 포함)',''],['🚂','역: 탈것 골라 타기 (킥보드 2 · 버스 3 · 기차 4 · 로켓 6칸)',''],['🏗️','내 건물이 공짜로 한 단계','']]},
-  {h:'45점을 넘겨 가장 높으면 우승',rows:[['★★ · ★★★','어려운 말을 할 때마다','+1 · +2'],['🏠🏢🏨','내 건물','1 · 2 · 3'],['🦘','한 번에 3칸 이상 가면 (멀리뛰기)','+1'],['🏁','도착 칸에 먼저 가면','+5']],p:'도착하면 한 바퀴 더 돌 수 있고, 땅은 그대로 남아요. 누가 45점을 넘기면 그 바퀴의 남은 사람까지 한 번씩 하고 끝나요. 점수가 가장 높은 사람이 우승! (2명 4&#53;점 · 3명 40점 · 4명 35점)'},
+  {h:'45점을 넘겨 가장 높으면 우승',rows:[['★★ · ★★★','어려운 말을 할 때마다','+1 · +2'],['🏠🏢🏨','내 건물','1 · 2 · 3'],['🦘','한 번에 3칸 이상 가면 (멀리뛰기)','+1'],['🎡','대결 장소에 어울리는 말 (바닷가: 조개, 파도…)','+1'],['🏁','도착 칸에 먼저 가면','+5']],p:'도착하면 한 바퀴 더 돌 수 있고, 땅은 그대로 남아요. 누가 45점을 넘기면 그 바퀴의 남은 사람까지 한 번씩 하고 끝나요. 점수가 가장 높은 사람이 우승! (2명 4&#53;점 · 3명 40점 · 4명 35점)'},
   {h:'도움 버튼',rows:[['🆘','힌트 (한 경기에 2번, 아이 모드 3번)',''],['⌨️','글자로 입력',''],['⏭️','패스','−1칸'],['↩️','잘못 알아들었을 때 되돌리기','']]}
  ],
  en:[
@@ -1365,6 +1392,7 @@ function startTurn(){
   $('heard').classList.remove('show');pending=null;$('typed').value='';
   $('hintbox').hidden=true;renderHintBtn();
   renderStandings();renderLog();
+  $('placetip').innerHTML=S.lang==='ko'?`${PLACES[PLACE].e} <b>${PLACES[PLACE].ko}</b>에 어울리는 말을 하면 +1점`:'';
   S.turnStart=performance.now();typedAt=null;typeHold=0;clearInterval(timerId);timerId=setInterval(tick,200);tick();
   busy=false;
   if(autoMic&&rec&&!micBlocked){$('mic').classList.add('auto');if(listening)$('hint').textContent=t('listening');else scheduleRestart(250);}
@@ -1582,7 +1610,8 @@ function commit(){
   const snap=snapshot();
   const freeQ=!!(S.trap===pi&&S.riddle&&S.riddle.free);
   S.history.push({pi,word:pending.word,snap,free:freeQ});
-  if(!freeQ){S.used.add(pending.word);S.last=pending.word;}p.times.push(pending.sec);p.words++;
+  if(!freeQ){S.used.add(pending.word);S.last=pending.word;}
+  if(!freeQ&&S.lang==='ko'&&placeWord(pending.word)){S.bonusPts[pi]+=1;why(PLACES[PLACE].e+' '+PLACES[PLACE].ko+' 낱말');renderStandings();toast(PLACES[PLACE].e+' '+PLACES[PLACE].ko+' 낱말! +1점');setTimeout(()=>b3React('place'),350);}p.times.push(pending.sec);p.words++;
   $('heard').classList.remove('show');
   if(freeQ){const rd=S.riddle;S.trap=null;S.riddle=null;
     if(rd.rocket){SFX.bonus();burst(pending.word,t('riddleOk'),'🚀 '+rd.rocket+(S.lang==='ko'?'칸 출발!':' go!'),{ms:1400});setTimeout(()=>moveToken(pi,Math.min(N-1,p.pos+rd.rocket),()=>setTimeout(()=>land(pi,true,false,true),300),'rocket'),1200);return;}const first=rd.type==='assoc'&&pending.sec<trapLimit(p)/3;const pts=(rd.card?2:0)+(first?1:0);
@@ -1600,7 +1629,7 @@ function commit(){
   const line=t('gradeName')[a-1]+` = ${a}`+(S.lang==='ko'?'칸':'')+(fb?(S.lang==='ko'?' ⚡빨리 +1':' ⚡fast +1'):'')+chal;
   const wp=wordPoints(pi,a);if(wp){S.bonusPts[pi]+=wp;why(t('gradeName')[a-1]+' “'+pending.word+'”');renderStandings();}
   burst(pending.word,line+(wp?' · '+t('wordPts',{n:wp}):''),(S.lang==='ko'?`최대 ${total}칸!`:`Up to ${total}!`),{ms:1900});
-  SFX.count(total);if(a===3){SFX.cheer();setTimeout(()=>voice(7),500);say('Wow, a hard word!');}else if(fb&&Math.random()<.6){setTimeout(()=>voice(Math.random()<.5?8:9),500);}
+  SFX.count(total);if(a===3){SFX.cheer();setTimeout(()=>b3React('hard'),300);setTimeout(()=>voice(7),500);say('Wow, a hard word!');}else if(fb&&Math.random()<.6){setTimeout(()=>voice(Math.random()<.5?8:9),500);}
   if(a===2){SFX.sparkle();if(fb&&Math.random()<.5)say(S.lang==='ko'?['빨라요!','번개처럼 빨라요!','좋아요!'][Math.floor(Math.random()*3)]:'So fast!');}
   const hard=a===3||(p.kid&&a>=2&&behind(pi));   // bonus flag: ★★★ for everyone, ★★ already counts in kid mode
   setTimeout(()=>chooseStop(pi,total,to=>{if(to-p.pos>=3){S.bonusPts[pi]+=1;why('🦘 '+t('jump'));renderStandings();SFX.jump();toast('🦘 '+t('jump')+' +1'+t('score'));voice(10);say(t('jump')+'!');}
@@ -1615,7 +1644,7 @@ function land(pi,fromCard,hard,pushed){
   else if(WORKS[pos]){const mine=Object.keys(S.owner).filter(c=>S.owner[c]===pi&&(S.level[c]||1)<3).sort((a,b)=>(S.level[a]||1)-(S.level[b]||1));
     if(mine.length){S.level[mine[0]]=(S.level[mine[0]]||1)+1;burst('🏗️',t('works'),'',{small:true,ms:1600});}else{S.bonusPts[pi]+=1;burst('🏗️',t('worksNone'),'',{small:true,ms:1600});}
     SFX.bonus();drawOwners();why(t('works_tag')+' 🏗️');renderStandings();done(false);}
-  else if(TRAP[pos]){SFX.trap();S.trap=pi;S.riddle=null;S.riddle=makeRiddle(pi);lastBeep=0;burst('🍌',t(S.riddle?'trapRiddle':'trap',{s:trapLimit(p)}),'',{small:true,confetti:false,ms:2200});renderStandings();setTimeout(startTurn,900);}
+  else if(TRAP[pos]){SFX.trap();S.trap=pi;S.riddle=null;S.riddle=makeRiddle(pi);lastBeep=0;b3React('trap');burst('🍌',t(S.riddle?'trapRiddle':'trap',{s:trapLimit(p)}),'',{small:true,confetti:false,ms:2200});renderStandings();setTimeout(startTurn,900);}
   else if(CHANCE[pos]&&!fromCard){
     SFX.chance();
     const W=T[S.lang].cardW.slice();{const GOOD=[0,4,5,7,9,11,13,16],BAD=[3];if(isLast(pi)){GOOD.forEach(k=>W[k]*=2);BAD.forEach(k=>W[k]*=.3);}else if(isLead(pi)){GOOD.forEach(k=>W[k]*=.5);[3,15].forEach(k=>W[k]*=2);}}
@@ -1711,7 +1740,7 @@ $('typed').addEventListener('keydown',e=>{if(e.key==='Enter')$('typego').onclick
 function win(i){
   S.phase='end';clearInterval(timerId);stopListening();SFX.win();const p=S.players[i];
   $('turncard').hidden=true;$('wincard').hidden=false;
-  $('winchar').innerHTML=charSVG(CHARS[p.ch],120);$('wintitle').textContent=t('win',{n:p.name});voice(24);say(t('win',{n:p.name}));
+  $('winchar').innerHTML=charSVG(CHARS[p.ch],120);$('wintitle').textContent=t('win',{n:p.name});b3React('goal');voice(24);say(t('win',{n:p.name}));
   const avg=p.times.length?(p.times.reduce((a,b)=>a+b,0)/p.times.length).toFixed(1):'0';
   const lands=Object.values(S.owner).filter(o=>o===i).length;
   S.wins[i]++;S.lastGoal=i;why('🏁 '+t('goalPts'));
