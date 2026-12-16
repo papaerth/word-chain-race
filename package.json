@@ -1,0 +1,19 @@
+{
+  "name": "word-chain-race",
+  "version": "1.0.0",
+  "private": true,
+  "description": "끝말잇기 레이스",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "sync": "node scripts/build.js && npx cap sync android",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor-community/speech-recognition": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

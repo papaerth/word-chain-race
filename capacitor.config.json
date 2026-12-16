@@ -1,0 +1,6 @@
+{
+  "appId": "com.papaerth.wordchainrace",
+  "appName": "끝말잇기 레이스",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

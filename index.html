@@ -1801,7 +1801,26 @@ function burst(word,line,total,opts){
 let toastId;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toastId);toastId=setTimeout(()=>el.classList.remove('show'),1800);}
 
 // ---------- speech ----------
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// Inside the app (Capacitor) the browser's speech recognition does not exist, so the phone's own recogniser is used through a plugin.
+// NativeSR gives it the same shape as the browser object (lang, start, abort, onstart/onresult/onerror/onend), so the rest of the code is shared.
+const CapSR=(()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition||null;}catch(e){return null;}})();
+class NativeSR{
+  constructor(){this.lang='ko-KR';this.active=false;this.last=null;this.ready=false;
+    CapSR.addListener('partialResults',d=>{if(!this.active)return;const m=(d&&d.matches)||[];if(!m.length)return;this.last=m;this.emit(m,false);});
+    CapSR.addListener('listeningState',d=>{if(d&&d.status==='stopped')this.finish();});}
+  emit(m,fin){if(!this.onresult)return;const r=m.map(x=>({transcript:String(x)}));r.isFinal=fin;this.onresult({resultIndex:0,results:[r]});}
+  finish(){if(!this.active)return;this.active=false;const m=this.last;this.last=null;if(m)this.emit(m,true);if(this.onend)this.onend();}   // the last partial result is the final one
+  start(){if(this.active)return;this.active=true;this.last=null;
+    (async()=>{try{
+      if(!this.ready){const a=await CapSR.available();if(!a||!a.available)throw new Error('unavailable');let p=await CapSR.checkPermissions();if(p.speechRecognition!=='granted')p=await CapSR.requestPermissions();if(p.speechRecognition!=='granted')throw new Error('permission');this.ready=true;}
+      if(!this.active)return;if(this.onstart)this.onstart();
+      const res=await CapSR.start({language:this.lang,maxResults:5,partialResults:true,popup:false});
+      if(res&&res.matches&&res.matches.length&&this.active){this.last=res.matches;this.finish();}   // some versions answer with the result instead of events
+    }catch(e){const msg=String(e&&e.message||e);const was=this.active;this.active=false;this.last=null;if(!was)return;
+      const code=/permission|denied|not allowed/i.test(msg)?'not-allowed':/unavailable/i.test(msg)?'service-not-allowed':/no match|no speech|didn't understand|timeout/i.test(msg)?'no-speech':/network/i.test(msg)?'network':'aborted';if(this.onerror)this.onerror({error:code});}})();}
+  abort(){this.active=false;this.last=null;try{const r=CapSR.stop();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+}
+const SR=CapSR?NativeSR:(window.SpeechRecognition||window.webkitSpeechRecognition);
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let gotResult=false,micBlocked=false,autoMic=true,restartId=null,busy=false,failStreak=0,lastWordAt=0,lastWord='',interimId=null,lastInterim='';
 // One long-lived recognition session (continuous + interim) instead of start/stop every turn: fewer system beeps on Android,
