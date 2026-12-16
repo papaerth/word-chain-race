@@ -41,7 +41,19 @@ header h1{font-size:1.45rem;color:var(--accent);white-space:nowrap}
 .lang{display:flex;gap:4px;background:var(--paper);border-radius:999px;padding:3px;box-shadow:0 2px 0 var(--line)}
 .lang button{padding:5px 9px;border-radius:999px;box-shadow:none;font-size:.85rem;white-space:nowrap}
 .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.quick{display:grid;grid-template-columns:1fr auto 1fr;gap:8px 4px;align-items:stretch;margin:6px 0 10px}
+.qstep{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:12px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.qstep .qn{position:absolute;left:-8px;top:-10px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--display);display:grid;place-items:center;border:2px solid var(--ink)}
+.qstep .qe{font-size:2.1rem;line-height:1.1}
+.qstep .qt{font-family:var(--display);font-weight:400;font-size:1.05rem;line-height:1.2}
+.qstep small{color:var(--muted);font-size:.82rem}.qstep small b{color:var(--ink)}.qstep u{color:var(--accent);text-decoration-thickness:2px}
+.qarrow{align-self:center;font-style:normal;color:var(--muted);font-size:1.2rem}
+.quick .qarrow:nth-of-type(2){display:none}
+details.more>summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:6px 2px;list-style:none;text-align:center}
+details.more>summary::after{content:' ▾'}details.more[open]>summary::after{content:' ▴'}
 .kidchip{font:inherit;font-size:.72rem;border:2px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:1px 7px;cursor:pointer;flex:none}
+.ftip{margin-top:10px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:.95rem;max-width:90%}
+.ftip:empty{display:none}
 .kidchip.on{border-color:var(--accent);color:var(--accent);background:#fff3ee}
 .mute{padding:4px 8px;border-radius:999px;font-size:1rem;box-shadow:0 2px 0 var(--line);flex:none}
 header .lang{margin-left:auto}
@@ -356,7 +368,8 @@ details.scorehelp summary{cursor:pointer;font-family:var(--display);color:var(--
 
   <section class="card" id="rulescard">
     <div class="eyebrow" data-t="howto">놀이 방법</div>
-    <div class="howto" id="rules"></div>
+    <div class="quick" id="quick"></div>
+    <details class="more"><summary id="moresum">자세한 규칙 보기</summary><div class="howto" id="rules"></div></details>
   </section>
 
   <!-- SCREEN 2: race -->
@@ -1018,7 +1031,9 @@ const HOWTO={
   {h:'Pass 45 with the top score',rows:[['★★ · ★★★','each hard word','+1 · +2'],['🏠🏢🏨','your buildings','1 · 2 · 3'],['🏁','reach the goal first','+5']],p:'After the goal you can play another lap; lands stay. When someone passes 45, the rest of that cycle still play once; top score wins. (2 players 4&#53; · 3 players 40 · 4 players 35)'},
   {h:'Helper buttons',rows:[['🆘','Hint (2 per game)',''],['⌨️','Type instead',''],['⏭️','Pass','−1'],['↩️','Undo a mis-heard word','']]}
  ]};
-function renderHowto(){GOAL=goalFor(S.players.length);$('rules').innerHTML=HOWTO[S.lang].map(c=>`<div class="hcard"><h3>${g45(c.h)}</h3>${c.html||''}${c.rows?`<div class="hrows">${c.rows.map(r=>`<span class="k">${r[0]}</span><span class="v">${r[1]}</span><span class="p">${r[2]}</span>`).join('')}</div>`:''}${c.p?`<p>${g45(c.p)}</p>`:''}</div>`).join('');
+const QUICK={ko:[['🎤','끝 글자로 말해요','<b>사<u>과</u></b> → <b><u>과</u>자</b>'],['🦘','말하면 앞으로 가요','어려운 말일수록 멀리!'],['🏠','멈춘 칸은 내 땅','땅 하나에 +1점'],['🏆','45점 먼저 = 우승','땅과 어려운 말로 점수!']],
+ en:[['🎤','Say a word from the last letter','<b>appl<u>e</u></b> → <b><u>e</u>gg</b>'],['🦘','Your word moves you','Harder words go further'],['🏠','Where you stop is your land','+1 point each'],['🏆','First past 45 points wins','land · hard words · goal +5']]};
+function renderHowto(){GOAL=goalFor(S.players.length);$('quick').innerHTML=QUICK[S.lang].map((q,i)=>`<div class="qstep"><span class="qn">${i+1}</span><span class="qe">${q[0]}</span><b class="qt">${g45(q[1])}</b><small>${g45(q[2])}</small></div>`+(i<3?'<i class="qarrow">→</i>':'')).join('');$('moresum').textContent=S.lang==='ko'?'자세한 규칙 보기':'More rules';$('rules').innerHTML=HOWTO[S.lang].map(c=>`<div class="hcard"><h3>${g45(c.h)}</h3>${c.html||''}${c.rows?`<div class="hrows">${c.rows.map(r=>`<span class="k">${r[0]}</span><span class="v">${r[1]}</span><span class="p">${r[2]}</span>`).join('')}</div>`:''}${c.p?`<p>${g45(c.p)}</p>`:''}</div>`).join('');
   $('goal').textContent=g45(t('goalLine'));$('scorehelpttl').textContent=t('scoreHelp');$('ptable').innerHTML=t('ptable').map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join('');}
 function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
@@ -1483,6 +1498,9 @@ function finale(w){
   $('losers').innerHTML=others(w).map(i=>`<div class="loser"><div class="face">${charSVG(CHARS[P[i].ch],NP()>2?84:110)}</div><div class="claps">👏</div><div class="pname">${P[i].name}</div></div>`).join('');
   $('fscore').textContent=P.map((p,i)=>`${p.name} ${scoreOf(i)}${t('score')}`).join(' : ');
   $('fagain').textContent=t('newgame');
+  {let tip=$('ftip');if(!tip){tip=document.createElement('div');tip.id='ftip';tip.className='ftip';$('fscore').insertAdjacentElement('afterend',tip);}tip.textContent='';
+   try{const st=JSON.parse(localStorage.getItem('wcr-streak')||'{}');const n=st.name===P[w].name?(st.n||0)+1:1;localStorage.setItem('wcr-streak',JSON.stringify({name:P[w].name,n}));
+     if(n>=3&&NP()>1){const ko=S.lang==='ko';tip.textContent=P[w].kid?(ko?`${P[w].name} ${n}판 연속 우승! 다음 판은 아이 모드를 꺼 볼까요?`:`${P[w].name} won ${n} in a row! Try turning kid mode off.`):(ko?`${P[w].name} ${n}판 연속 우승! 다음 판은 다른 사람의 아이 모드를 켜 볼까요?`:`${P[w].name} won ${n} in a row! Try kid mode for the others.`);}}catch(e){}}
   const cols=['#ff6b4a','#ffd34d','#5ccf7a','#4fb6ff','#c86bff','#fff'];
   $('rain').innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%6]};animation-duration:${2.5+Math.random()*3}s;animation-delay:${-Math.random()*5}s;width:${6+Math.random()*8}px"></i>`).join('');
   $('finale').hidden=false;SFX.finale();
