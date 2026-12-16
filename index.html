@@ -1739,7 +1739,7 @@ $('typed').addEventListener('keydown',e=>{if(e.key==='Enter')$('typego').onclick
 
 function win(i){
   S.phase='end';clearInterval(timerId);stopListening();SFX.win();const p=S.players[i];
-  $('turncard').hidden=true;$('wincard').hidden=false;
+  $('turncard').hidden=true;setTimeout(()=>{if(S.phase==='end'&&$('finale').hidden)$('wincard').hidden=false;},B3.on&&!calm()?1600:0);   // let the place celebrate first
   $('winchar').innerHTML=charSVG(CHARS[p.ch],120);$('wintitle').textContent=t('win',{n:p.name});b3React('goal');voice(24);say(t('win',{n:p.name}));
   const avg=p.times.length?(p.times.reduce((a,b)=>a+b,0)/p.times.length).toFixed(1):'0';
   const lands=Object.values(S.owner).filter(o=>o===i).length;
