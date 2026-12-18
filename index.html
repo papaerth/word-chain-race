@@ -1805,20 +1805,27 @@ let toastId;function toast(m){const el=$('toast');el.textContent=m;el.classList.
 // NativeSR gives it the same shape as the browser object (lang, start, abort, onstart/onresult/onerror/onend), so the rest of the code is shared.
 const CapSR=(()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition||null;}catch(e){return null;}})();
 class NativeSR{
-  constructor(){this.lang='ko-KR';this.active=false;this.last=null;this.ready=false;
-    CapSR.addListener('partialResults',d=>{if(!this.active)return;const m=(d&&d.matches)||[];if(!m.length)return;this.last=m;this.emit(m,false);});
-    CapSR.addListener('listeningState',d=>{if(d&&d.status==='stopped')this.finish();});}
+  // Android order of events: 'stopped' (end of speech) comes BEFORE the final words, and errors (silence, no match) send no event at all,
+  // so: wait briefly for the final words after 'stopped', and poll isListening() to notice a session that ended silently.
+  constructor(){this.lang='ko-KR';this.active=false;this.last=null;this.ready=false;this.stopT=null;this.poll=null;this.t0=0;
+    CapSR.addListener('partialResults',d=>{if(!this.active)return;const m=(d&&d.matches)||[];if(!m.length)return;this.last=m;
+      if(this.stopping){this.finish();return;}this.emit(m,false);});
+    CapSR.addListener('listeningState',d=>{if(!this.active||!d)return;if(d.status==='stopped'){this.stopping=true;clearTimeout(this.stopT);this.stopT=setTimeout(()=>this.finish(),1200);}});}
   emit(m,fin){if(!this.onresult)return;const r=m.map(x=>({transcript:String(x)}));r.isFinal=fin;this.onresult({resultIndex:0,results:[r]});}
-  finish(){if(!this.active)return;this.active=false;const m=this.last;this.last=null;if(m)this.emit(m,true);if(this.onend)this.onend();}   // the last partial result is the final one
-  start(){if(this.active)return;this.active=true;this.last=null;
+  clear(){clearTimeout(this.stopT);clearInterval(this.poll);this.poll=null;this.stopping=false;}
+  finish(){if(!this.active)return;this.clear();this.active=false;const m=this.last;this.last=null;if(m)this.emit(m,true);if(this.onend)this.onend();}   // the last result is the final one
+  watch(){clearInterval(this.poll);this.poll=setInterval(async()=>{if(!this.active||this.stopping)return;if(performance.now()-this.t0<1500)return;
+      try{const r=await CapSR.isListening();if(this.active&&!this.stopping&&r&&r.listening===false){this.stopping=true;clearTimeout(this.stopT);this.stopT=setTimeout(()=>this.finish(),600);}}catch(e){}},700);}
+  start(){if(this.active)return;this.active=true;this.last=null;this.clear();
     (async()=>{try{
       if(!this.ready){const a=await CapSR.available();if(!a||!a.available)throw new Error('unavailable');let p=await CapSR.checkPermissions();if(p.speechRecognition!=='granted')p=await CapSR.requestPermissions();if(p.speechRecognition!=='granted')throw new Error('permission');this.ready=true;}
       if(!this.active)return;if(this.onstart)this.onstart();
+      this.t0=performance.now();this.watch();
       const res=await CapSR.start({language:this.lang,maxResults:5,partialResults:true,popup:false});
       if(res&&res.matches&&res.matches.length&&this.active){this.last=res.matches;this.finish();}   // some versions answer with the result instead of events
-    }catch(e){const msg=String(e&&e.message||e);const was=this.active;this.active=false;this.last=null;if(!was)return;
-      const code=/permission|denied|not allowed/i.test(msg)?'not-allowed':/unavailable/i.test(msg)?'service-not-allowed':/no match|no speech|didn't understand|timeout/i.test(msg)?'no-speech':/network/i.test(msg)?'network':'aborted';if(this.onerror)this.onerror({error:code});}})();}
-  abort(){this.active=false;this.last=null;try{const r=CapSR.stop();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+    }catch(e){const msg=String(e&&e.message||e);const was=this.active;this.clear();this.active=false;this.last=null;if(!was)return;
+      const code=/permission|denied|not allowed/i.test(msg)?'not-allowed':/unavailable/i.test(msg)?'service-not-allowed':/no match|no speech|didn't understand|timeout|busy|client/i.test(msg)?'no-speech':/network/i.test(msg)?'network':'aborted';if(this.onerror)this.onerror({error:code});}})();}
+  abort(){const was=this.active;this.clear();this.active=false;this.last=null;if(was){try{const r=CapSR.stop();if(r&&r.catch)r.catch(()=>{});}catch(e){}}}
 }
 const SR=CapSR?NativeSR:(window.SpeechRecognition||window.webkitSpeechRecognition);
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
