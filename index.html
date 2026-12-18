@@ -722,7 +722,7 @@ function hasNext(){const req=required();if(!req||!BYFIRST||S.lang!=='ko')return 
 // 단어 등급: ★ 기본 단어장(쉬움) 1칸 · ★★ 사전 단어 2칸 · ★★★ 사전 단어 4글자 이상 3칸
 function grade(w){if(S.lang!=='ko'){const L=w.length;return L<=4?1:L<=6?2:3;}if(MEAN.ko[w])return 1;return w.length>=4?3:2;}
 // game options the grown-up picks on the first screen (kept on this device)
-const OPT={time:0,tries:0,lenient:true,mic:'tap'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('wcr-opt')||'{}'));}catch(e){}
+const OPT={time:0,tries:0,lenient:false,mic:'tap'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('wcr-opt2')||'{}'));}catch(e){}
 // 두음법칙 by the book: 름 → 늠. The easy rule also takes 음 (르 → 으), so 여름·이름·구름 can go on.
 const lenTwin=L=>{if(!OPT.lenient||!L)return null;const k=L.charCodeAt(0)-0xAC00;if(k<0||k>=11172)return null;return Math.floor(k/588)===5&&Math.floor(k%588/28)===18?String.fromCharCode(0xAC00+11*588+k%588):null;};
 const starts=L=>L?[L,DUEUM[L],lenTwin(L)].filter(Boolean):[];
@@ -1554,10 +1554,10 @@ function resolveChoice(i){if(!choosing)return;const c=choosing;if(i<=c.from||i>c
 function initPickHandlers(){
   const OPTDEF=[['time','⏱ 말하기 시간',[[0,'제한 없음'],[20,'20초'],[30,'30초'],[60,'60초']],'시간이 지나면 다음 사람 차례 (어린이는 1.5배)'],
     ['tries','🎯 틀릴 수 있는 횟수',[[0,'제한 없음'],[3,'3번'],[5,'5번']],'다 쓰면 다음 사람 차례'],
-    ['lenient','🔤 두음법칙',[[true,'쉽게 (름→늠/음)'],[false,'사전대로 (름→늠)']],''],
+    ['lenient','🔤 두음법칙',[[false,'사전대로 (름→늠)'],[true,'쉽게 (름→늠/음)']],''],
     ['mic','🎤 마이크',[['tap','누르고 말하기'],['always','계속 듣기']],'']];
   const renderOpts=()=>{$('opts').innerHTML=OPTDEF.map(([k,l,v,d])=>`<div class="optrow"><span class="optl">${l}</span><span class="optv">${v.map(([x,n])=>`<button class="optchip${OPT[k]===x?' on':''}" data-o="${k}" data-v="${x}">${n}</button>`).join('')}</span>${d?`<small>${d}</small>`:''}</div>`).join('');};
-  renderOpts();$('opts').addEventListener('click',e=>{const b=e.target.closest('.optchip');if(!b)return;const k=b.dataset.o,v=b.dataset.v;OPT[k]=k==='time'||k==='tries'?+v:k==='lenient'?v==='true':v;try{localStorage.setItem('wcr-opt',JSON.stringify(OPT));}catch(e){}SFX.tap();renderOpts();});
+  renderOpts();$('opts').addEventListener('click',e=>{const b=e.target.closest('.optchip');if(!b)return;const k=b.dataset.o,v=b.dataset.v;OPT[k]=k==='time'||k==='tries'?+v:k==='lenient'?v==='true':v;try{localStorage.setItem('wcr-opt2',JSON.stringify(OPT));}catch(e){}SFX.tap();renderOpts();});
   $('places').addEventListener('click',e=>{const b=e.target.closest('.placechip');if(!b)return;PLACE=+b.dataset.p;try{localStorage.setItem('wcr-place',PLACES[PLACE].id);}catch(e){}SFX.tap();renderPlaces();});
   $('cards').addEventListener('click',e=>{const b=e.target.closest('.kidchip');if(!b)return;const p=S.players[+b.dataset.k];p.kid=!p.kid;SFX.tap();toast(p.name+' · '+t('kid')+' '+(p.kid?'켬':'끔'));renderStandings();});
   $('standings').addEventListener('click',e=>{const b=e.target.closest('.kidchip');if(!b)return;const p=S.players[+b.dataset.k];p.kid=!p.kid;SFX.tap();toast(p.name+' · '+t('kid')+' '+(p.kid?(S.lang==='ko'?'켬':'on'):(S.lang==='ko'?'끔':'off')));renderStandings();});
