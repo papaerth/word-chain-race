@@ -345,6 +345,14 @@ details.scorehelp summary{cursor:pointer;font-family:var(--display);color:var(--
 .riddle .cho{display:inline-block;font-size:2rem;letter-spacing:.18em;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:0 10px 0 14px;margin-right:8px;box-shadow:0 4px 0 var(--ink)}
 .riddle .choclue{font-size:1.1rem}
 .hintchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hintcol{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hintno{font-style:normal;font-family:var(--body);font-size:.68rem;color:var(--muted);letter-spacing:.02em}
+.hintno.on{color:var(--accent);font-weight:700}
+.hintchip.fresh{animation:rise .35s cubic-bezier(.3,1.5,.5,1),glow 1.2s ease-out 2}
+@keyframes glow{0%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,200,60,.9)}100%{box-shadow:0 4px 0 var(--ink),0 0 0 14px rgba(255,200,60,0)}}
+.nexthint{position:relative;margin:8px auto 0;height:20px;width:min(260px,100%);background:#fff;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.nexthint i{position:absolute;inset:0 auto 0 0;background:var(--sun);transition:width .2s linear}
+.nexthint span{position:relative;font-family:var(--body);font-size:.75rem;line-height:16px;display:block;text-align:center}
 .hintchip{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 12px;box-shadow:0 4px 0 var(--ink);animation:rise .35s cubic-bezier(.3,1.5,.5,1)}
 .hintchip.wait{color:var(--muted);border-style:dashed;box-shadow:none;animation:none;opacity:.6}
 .riddle small.first{margin:6px 0 0;color:var(--accent)}
@@ -1408,7 +1416,7 @@ function startTurn(){
   $('hintbox').hidden=true;renderHintBtn();
   renderStandings();renderLog();
   $('placetip').innerHTML=S.lang==='ko'?`${PLACES[PLACE].e} <b>${PLACES[PLACE].ko}</b>에 어울리는 말을 하면 +1점`:'';
-  S.turnStart=performance.now();typedAt=null;typeHold=0;clearInterval(timerId);timerId=setInterval(tick,200);tick();
+  S.turnStart=performance.now();if(S.riddle&&S.trap===S.turn)S.riddle.live=true;typedAt=null;typeHold=0;clearInterval(timerId);timerId=setInterval(tick,200);tick();
   busy=false;
   if(autoMic&&rec&&!micBlocked){$('mic').classList.add('auto');if(listening)$('hint').textContent=t('listening');else scheduleRestart(250);}
 }
@@ -1426,7 +1434,7 @@ function tick(){const p=S.players[S.turn];
   if(S.trap===S.turn&&S.phase==='play'&&!busy){
     if((pending&&pending.soft)||!$('overlay').hidden){S.turnStart+=200;return;}
     if(typingNow()){S.turnStart+=200;typeHold+=.2;return;}   // clock waits only while a grown-up decides on a non-dictionary word        // clock waits while a word is being judged
-    {const rd=S.riddle;if(rd&&rd.type==='assoc'){const k=Math.min(3,1+Math.floor(elapsed()/(trapLimit(p)/3)));if(k!==rd.shown){rd.shown=k;renderRiddle();SFX.tap();}}}
+    {const rd=S.riddle;if(rd&&rd.type==='assoc'&&rd.live){const k=Math.min(3,1+Math.floor(elapsed()/(trapLimit(p)/3)));if(k!==rd.shown){const up=k>1&&k>(rd.shown||1);rd.shown=k;renderRiddle();if(up){SFX.sparkle();toast((k===2?'💡 두 번째':'💡 세 번째')+' 힌트!');}}else nextHintTick();}}
     const left=trapLimit(p)-elapsed();const el=$('trapclock');const n=Math.max(0,Math.ceil(left));if(el)el.textContent=n;
     if(n<=5&&n>0&&n!==lastBeep){lastBeep=n;SFX.tap();}
     if(left<=0)trapTimeout();}
@@ -1503,11 +1511,18 @@ function makeRiddle(pi){
 }
 function renderRiddle(){
   const rd=S.trap===S.turn?S.riddle:null;const el=$('riddle');el.hidden=!rd;if(!rd)return;
-  if(rd.type==='assoc'){const k=rd.shown||1;el.innerHTML=`<small>연상 퀴즈 · 떠오르는 말은?</small><span class="hintchips">`+rd.hints.map((h,i)=>`<span class="hintchip${i<k?'':' wait'}">${i<k?h:'?'}</span>`).join('')+`</span>`+(k===1?`<small class="first">⚡ 첫 힌트만 보고 맞히면 +1점</small>`:'');}
+  if(rd.type==='assoc'){const k=rd.shown||1;const NTH=['첫 번째','두 번째','세 번째'];
+    el.innerHTML=`<small>연상 퀴즈 · 힌트 3개로 떠오르는 말은?</small><span class="hintchips">`+rd.hints.map((h,i)=>`<span class="hintcol"><em class="hintno${i<k?' on':''}">${NTH[i]} 힌트</em><span class="hintchip${i<k?'':' wait'}${i===k-1&&k>1?' fresh':''}">${i<k?h:'?'}</span></span>`).join('')+`</span>`
+      +(k<3?`<div class="nexthint"><i id="nhbar"></i><span id="nhtxt"></span></div>`:`<small class="first">마지막 힌트예요!</small>`)
+      +(k===1?`<small class="first">⚡ 첫 번째 힌트만 보고 맞히면 +1점</small>`:'');nextHintTick();}
   else if(rd.type==='twin')el.innerHTML=`<small>흉내말 퀴즈 · 같은 말이 겹친 말</small>${rd.clue}<b>?</b>`;
   else if(rd.type==='cho')el.innerHTML=`<small>초성 퀴즈 · ${rd.w.length}글자${rd.clue?'':' · 초성이 맞는 말이면 다 정답'}</small><span class="cho">${rd.cho}</span>${rd.clue?`<span class="choclue">${rd.clue}</span>`:''}<b>?</b>`;
   else el.innerHTML=`<small>${t('riddleLbl',{n:rd.w.length})}</small>${rd.clue}<b>?</b>`;
 }
+// bar under the association hints: how long until the next hint opens
+function nextHintTick(){const rd=S.riddle,bar=$('nhbar'),tx=$('nhtxt');if(!rd||!bar||!tx)return;const k=rd.shown||1;if(k>=3)return;
+  const seg=trapLimit(S.players[S.turn])/3,left=Math.max(0,seg*k-elapsed());bar.style.width=(100*left/seg)+'%';
+  tx.textContent=(k===1?'두 번째':'세 번째')+' 힌트까지 '+Math.ceil(left)+'초';}
 const tollLimit=p=>p.kid?15:10;
 function tollTimeout(){
   clearInterval(timerId);const pi=S.turn,p=S.players[pi];busy=true;lastBeep=0;const tl=S.toll;S.toll=null;
