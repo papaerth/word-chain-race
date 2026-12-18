@@ -418,16 +418,41 @@ body.wide .app:has(> #boardcard:not([hidden])) .dock .heard{gap:4px} body.wide .
 body.wide .app:has(> #boardcard:not([hidden])) .log{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:#fff;border-radius:16px;padding:10px;max-height:70dvh;overflow:auto;width:min(420px,70vw);pointer-events:auto}
 body.wide .app:has(> #boardcard:not([hidden])) > #wincard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(380px,60vw);max-height:92dvh;overflow:auto}
 @media (orientation:portrait){
-  body.wide .app:has(> #boardcard:not([hidden])) .who{max-width:58vw}
-  body.wide .app:has(> #boardcard:not([hidden])) .need{top:46px}
-  body.wide .app:has(> #boardcard:not([hidden])) .standings{top:98px}
-  body.wide .app:has(> #boardcard:not([hidden])) .placetip{top:134px;max-width:92vw;font-size:.68rem}
-  body.wide .app:has(> #boardcard:not([hidden])) .riddle{top:164px;max-width:92vw;width:max-content}
-  body.wide .app:has(> #boardcard:not([hidden])) .mic{width:76px;height:76px;bottom:12px}
+  body.wide .app:has(> #boardcard:not([hidden])) .mic{width:76px;height:76px} body.wide .app:has(> #boardcard:not([hidden])) .riddle{max-width:92vw;width:max-content}
   body.wide .app:has(> #boardcard:not([hidden])) .hint{right:auto;left:50%;transform:translateX(-50%);bottom:96px;max-width:80vw}
   body.wide .app:has(> #boardcard:not([hidden])) .dock{width:92vw;bottom:124px}
-  body.wide .app:has(> #boardcard:not([hidden])) .tools button{padding:5px 7px}
   body.wide .app:has(> #boardcard:not([hidden])) > #wincard{width:88vw}
+}
+
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:6px} .optrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px} .optl{font-size:.85rem;min-width:9.5em} .optv{display:flex;gap:4px;flex-wrap:wrap} .optrow small{flex-basis:100%;color:var(--muted);font-size:.7rem}
+.optchip{font:inherit;font-size:.8rem;padding:4px 10px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink)} .optchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cards{display:none}
+.clockchip{font-size:.85rem;color:#fff;background:#2a7fc4;border-radius:999px;padding:1px 4px 1px 8px;display:inline-flex;align-items:center;gap:4px;flex:none} .clockchip b{font-family:var(--display);font-weight:400;font-size:1.1rem;background:#fff;color:#2a7fc4;border-radius:999px;padding:0 8px;font-variant-numeric:tabular-nums}
+body.wide .app:has(> #boardcard:not([hidden])) .burst{width:92vw;max-width:440px} body.wide .app:has(> #boardcard:not([hidden])) .burst .bline{white-space:normal} body.wide .app:has(> #boardcard:not([hidden])) .need .syl.long{font-size:1.7rem}
+.turnbanner{position:fixed;left:50%;top:42%;z-index:9;transform:translate(-50%,-50%);background:#fff;border:4px solid var(--ink);border-radius:26px;padding:14px 26px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 8px 0 rgba(0,0,0,.18);pointer-events:none;text-align:center;min-width:220px}
+.turnbanner[hidden]{display:none} .turnbanner.go{animation:tb 1.9s ease both}
+@keyframes tb{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}20%,80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-90%) scale(.5);opacity:0}}
+.tbwho{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:1.5rem;white-space:nowrap} .tbsyl{font-family:var(--display);font-size:4.6rem;line-height:1;color:#2a8fe0} .tbsyl.any{font-size:2rem} .turnbanner small{color:var(--muted);font-size:.85rem}
+body.wide .app:has(> #boardcard:not([hidden])) .standings{display:none}
+body.wide .app:has(> #boardcard:not([hidden])) .cards{display:flex;gap:6px;position:absolute;z-index:4;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));top:42px}
+body.wide .app:has(> #boardcard:not([hidden])) .pcard{flex:1;min-width:0;background:#fff;border-radius:14px;padding:5px 8px 6px;border:3px solid transparent;box-shadow:0 3px 0 rgba(0,0,0,.12);position:relative;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"av nm ld" "av sc kid" "bar bar bar";column-gap:6px;align-items:center;line-height:1.05}
+body.wide .app:has(> #boardcard:not([hidden])) .pcard.act{border-color:var(--pc)} body.wide .app:has(> #boardcard:not([hidden])) .pcard .now{position:absolute;top:-9px;right:8px;background:var(--pc);color:#fff;font-style:normal;font-size:.6rem;border-radius:8px;padding:1px 7px}
+body.wide .app:has(> #boardcard:not([hidden])) .pcard .av{grid-area:av;width:34px;height:34px} body.wide .app:has(> #boardcard:not([hidden])) .pcard .av svg{width:34px;height:34px} body.wide .app:has(> #boardcard:not([hidden])) .pcard .nm{grid-area:nm;font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.wide .app:has(> #boardcard:not([hidden])) .pcard .sc{grid-area:sc;font-family:var(--display);font-size:1.5rem;color:var(--accent);justify-self:start} body.wide .app:has(> #boardcard:not([hidden])) .pcard .gl{grid-area:sc;font-size:.68rem;color:var(--muted);justify-self:start;margin-left:2.4em;align-self:end;padding-bottom:3px}
+body.wide .app:has(> #boardcard:not([hidden])) .pcard .ld{grid-area:ld;font-size:.68rem;font-weight:700;display:flex;align-items:center;gap:3px;white-space:nowrap} body.wide .app:has(> #boardcard:not([hidden])) .pcard .ld i{width:11px;height:11px;border-radius:50%;background:var(--pc);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--pc)}
+body.wide .app:has(> #boardcard:not([hidden])) .pcard .kidchip{grid-area:kid;padding:0 5px;font-size:.7rem;justify-self:end;opacity:.45} body.wide .app:has(> #boardcard:not([hidden])) .pcard .kidchip.on{opacity:1}
+body.wide .app:has(> #boardcard:not([hidden])) .pcard .bar{grid-area:bar;height:6px;background:#f1e6d2;border-radius:5px;overflow:hidden;margin-top:4px} body.wide .app:has(> #boardcard:not([hidden])) .pcard .bar i{display:block;height:100%;background:var(--pc);border-radius:5px}
+body.wide .app:has(> #boardcard:not([hidden])) .cards[data-n="3"] .nm,body.wide .app:has(> #boardcard:not([hidden])) .cards[data-n="4"] .nm,body.wide .app:has(> #boardcard:not([hidden])) .cards[data-n="4"] .gl,body.wide .app:has(> #boardcard:not([hidden])) .cards[data-n="4"] .kidchip{display:none} body.wide .app:has(> #boardcard:not([hidden])) .cards[data-n="4"] .pcard{grid-template-areas:"av sc" "av ld" "bar bar";grid-template-columns:auto 1fr;padding:4px 5px 5px} body.wide .app:has(> #boardcard:not([hidden])) .cards[data-n="4"] .pcard .av,body.wide .app:has(> #boardcard:not([hidden])) .cards[data-n="4"] .pcard .av svg{width:26px;height:26px}
+body.wide .app:has(> #boardcard:not([hidden])) .who{left:8px;transform:none;top:114px;max-width:56vw;justify-content:flex-start;font-size:1rem;white-space:nowrap;flex-wrap:wrap}
+body.wide .app:has(> #boardcard:not([hidden])) .need{top:108px;left:auto;right:8px;transform:none;padding:0 16px;border:3px solid #2a8fe0;background:#fff} body.wide .app:has(> #boardcard:not([hidden])) .need .syl{font-size:2.6rem} body.wide .app:has(> #boardcard:not([hidden])) .need .syl.any{font-size:1.2rem} body.wide .app:has(> #boardcard:not([hidden])) .need .lbl{display:none}
+body.wide .app:has(> #boardcard:not([hidden])) .placetip{display:none}
+body.wide .app:has(> #boardcard:not([hidden])) .riddle{top:170px} body.wide .app:has(> #boardcard:not([hidden])) .need:has(.syl:empty){display:none}
+body.wide .app:has(> #boardcard:not([hidden])) .tools{bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px));gap:5px;right:8px;justify-content:flex-start} body.wide .app:has(> #boardcard:not([hidden])) .tools button{font-size:1rem;padding:8px 9px;min-height:40px;min-width:40px}
+body.wide .app:has(> #boardcard:not([hidden])) .mic{bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 62px))} body.wide .app:has(> #boardcard:not([hidden])) .viewbtn{bottom:72px} body.wide .app:has(> #boardcard:not([hidden])) .hint{bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 54px))} body.wide .app:has(> #boardcard:not([hidden])) .dock{bottom:160px}
+@media (orientation:landscape){
+  body.wide .app:has(> #boardcard:not([hidden])) .cards{right:auto;top:5px;max-width:calc(100vw - 130px)} body.wide .app:has(> #boardcard:not([hidden])) .pcard{flex:0 0 auto;grid-template-areas:"av sc ld" "bar bar bar";grid-template-columns:auto auto auto;padding:3px 8px 4px} body.wide .app:has(> #boardcard:not([hidden])) .pcard .nm,body.wide .app:has(> #boardcard:not([hidden])) .pcard .kidchip,body.wide .app:has(> #boardcard:not([hidden])) .pcard .gl{display:none} body.wide .app:has(> #boardcard:not([hidden])) .pcard .av,body.wide .app:has(> #boardcard:not([hidden])) .pcard .av svg{width:24px;height:24px} body.wide .app:has(> #boardcard:not([hidden])) .pcard .sc{font-size:1.2rem} body.wide .app:has(> #boardcard:not([hidden])) .pcard .bar{height:4px;margin-top:2px}
+  body.wide .app:has(> #boardcard:not([hidden])) .who{top:46px;left:max(8px,env(safe-area-inset-left,0px));font-size:.95rem;max-width:40vw} body.wide .app:has(> #boardcard:not([hidden])) .need{top:4px;right:130px} body.wide .app:has(> #boardcard:not([hidden])) .need .syl{font-size:2.2rem} body.wide .app:has(> #boardcard:not([hidden])) .riddle{top:60px} body.wide .app:has(> #boardcard:not([hidden])) .mic{bottom:14px} body.wide .app:has(> #boardcard:not([hidden])) .tools{right:auto} body.wide .app:has(> #boardcard:not([hidden])) .hint{bottom:8px} body.wide .app:has(> #boardcard:not([hidden])) .dock{bottom:60px} body.wide .app:has(> #boardcard:not([hidden])) .viewbtn{bottom:64px}
+  .turnbanner{top:50%;padding:8px 22px} .tbsyl{font-size:3.4rem}
 }
 </style>
 
@@ -449,6 +474,8 @@ body.wide .app:has(> #boardcard:not([hidden])) > #wincard{position:fixed;left:50
     <div class="roster" id="roster"></div>
     <div class="eyebrow" id="placelbl" style="margin-top:14px">대결 장소</div>
     <div class="places" id="places"></div>
+    <div class="eyebrow" style="margin-top:14px">게임 설정</div>
+    <div class="opts" id="opts"></div>
     <div class="pickfoot">
       <span class="hint" id="pickhint"></span>
       <button class="primary" id="next" style="font-size:1.3rem;padding:12px 34px" data-t="next2">출발!</button>
@@ -468,7 +495,7 @@ body.wide .app:has(> #boardcard:not([hidden])) > #wincard{position:fixed;left:50
       <svg id="board" viewBox="-32 2 544 448" aria-label="board"></svg>
       <div class="burst" id="burst" hidden><div class="bword" id="bword"></div><div class="bline" id="bline"></div><div class="btotal" id="btotal"></div><div class="confetti" id="confetti"></div></div>
     </div>
-    <div class="standings" id="standings"></div>
+    <div class="standings" id="standings"></div><div class="cards" id="cards"></div>
     <div class="goal" id="goal"></div>
     <div class="feed" id="feed"></div>
     <details class="scorehelp"><summary id="scorehelpttl"></summary><div class="ptable" id="ptable"></div></details>
@@ -483,6 +510,7 @@ body.wide .app:has(> #boardcard:not([hidden])) > #wincard{position:fixed;left:50
     <div class="riddle" id="riddle" hidden></div>
     <button class="mic" id="mic" aria-label="speak"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11h-2z"/></svg></button>
     <div class="hint" id="hint"></div>
+    <div class="turnbanner" id="turnbanner" hidden></div>
     <div class="micdbg" id="micdbg"></div>
     <div class="dock"><div class="live" id="live" hidden></div>
     <div class="heard" id="heard">
@@ -626,7 +654,7 @@ const T={
  ko:{title:'끝말잇기 레이스',kid:'아이 모드',back:'← 1번 다시 고르기',next1:'다음 사람 →',next2:'출발!',pick1:'1번 캐릭터 고르기',pick2:'2번 캐릭터 고르기',howto:'놀이 방법',map:'레이스 지도',chance:'찬스 카드',ok:'확인',
   accept:'맞아요!',retry:'다시 말하기',typego:'입력',pass:'모르겠어요 (패스)',undo:'반칙! 되돌리기',quit:'처음으로',again:'다시 하기',usedlbl:'나온 단어 (다시 못 써요)',hint:'힌트 보기 (남은 {n}번)',hintNone:'힌트 없음',sosBtn:'힌트',hintShow:'이런 단어 어때요?',hintEmpty:'이 글자로 시작하는 힌트가 없어요 (힌트는 안 썼어요)',deadEnd:'"{s}"(으)로 시작하는 말이 거의 없어서 안 돼요 (한방 단어 금지)',noword:'이 글자로 시작하는 말이 없어요!',freeword:'아무 단어나 말해요',micErr:'마이크 오류: {e}. 잠시 후 다시 시도해요.',micNet:'인터넷 연결이 끊겼어요. 음성인식은 인터넷이 필요해요.',micHow:'주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꾼 뒤 마이크 버튼을 다시 누르세요.',
   legend:[],station_tag:'역',works_tag:'공사',station:'🚉 기차역! 탈것을 골라요',works:'🏗️ 공사장! 내 건물이 한 단계 커져요',worksNone:'🏗️ 공사장! 건물이 없어서 +1점',choose:'멈출 칸을 골라요 (최대 {n}칸)',goMax:'끝까지 {n}칸!',wordPts:'+{n}점',flagPick:'어려운 말 보상! 빈 칸 하나를 골라 깃발을 꽂아요',flagSkip:'건너뛰기',
-  any:'아무 단어나',needlbl:'이 글자로 시작:',last:'앞 단어',turnOf:'차례',listening:'듣고 있어요… 말하세요!',tapMic:'마이크를 한 번 누르면 계속 들어요',noMic:'이 화면에서는 마이크를 쓸 수 없어요. 아래에 글자로 입력하세요.',micDenied:'마이크 사용이 거부됐어요. 글자로 입력하세요.',nothing:'잘 안 들렸어요. 다시 말해 보세요.',
+  any:'아무 단어나',needlbl:'이 글자로 시작:',last:'앞 단어',turnOf:'차례',listening:'듣고 있어요… 말하세요!',tapMic:'🎤 마이크를 누르고 말하세요',noMic:'이 화면에서는 마이크를 쓸 수 없어요. 아래에 글자로 입력하세요.',micDenied:'마이크 사용이 거부됐어요. 글자로 입력하세요.',nothing:'잘 안 들렸어요. 다시 말해 보세요.',
   tooShort:'두 글자 이상이어야 해요',wrongStart:'"{s}"(으)로 시작해야 해요',used:'이미 나온 단어예요',notHangul:'한글 단어만 돼요',
   move:'{n}칸 전진!',moveWhy:'{len}글자 {a}칸{fast}',fast:' + 빨리 말해서 1칸',bonus:'보너스 칸! +2',trap:'🍌 미끄럼 칸! {s}초 안에 한 단어 더 말하면 탈출!',trapTime:'⏰ 시간 끝! 뒤로 2칸',trapRiddle:'🍌 미끄럼 칸! {s}초 안에 퀴즈를 맞히면 탈출!',riddleLbl:'수수께끼 · {n}글자',riddleNo:'땡! 다시 생각해 봐요',riddleOk:'정답!',answerWas:'정답은 “{w}”',goalLine:'🏆 45점 넘기기! 모두 같은 횟수만큼 하고, 점수가 가장 높으면 우승',lastRound:'{n} {g}점 돌파! 남은 사람은 마지막 차례',lastTurn:'🏁 마지막 차례!',scoreHelp:'점수는 이렇게 얻어요',ptable:[['★★ 보통 말 (사전 단어)','+1점'],['★★★ 어려운 말 (4글자 이상)','+2점'],['빈 칸에 집 짓기','+1점'],['내 땅에 또 서서 빌딩·호텔로','+1점씩'],['도착 칸에 먼저 가기','+5점'],['빌딩·호텔 통행 퀴즈 통과','+1 · +2점'],['아이 모드: ★ 쉬운 말','+1점'],['찬스 카드·공사장','그때그때']],whyUndo:'되돌리기',whyFlag:'★★★ 덤 깃발',whyTaken:'땅을 빼앗겼어요',escaped:'탈출 성공! 제자리!',slipped:'미끄러졌어요! 뒤로 2',trapTurn:'탈출 퀴즈!',tollQuiz:'{n}의 {b}! 통행 퀴즈: {s}초 안에 {r} 말하면 통과',tollReq:['아무 단어나','★★ 보통 말 이상','★★★ 어려운 말'],tollTurn:'통행 퀴즈! {r}',tollOk:'통행 퀴즈 통과!',tollFail:'통행료 {k}칸 뒤로',tollHalf:'밀려서 온 거라 통행료 면제',toll:'{n}의 {b}! 통행료 {k}칸 뒤로',claim:'{n}칸은 이제 내 땅!',bld:['집','빌딩','호텔'],upgrade:'{b}으로 발전!',lap:'다음 바퀴 시작 (땅 유지)',newgame:'새로 하기',round:'라운드',roundWins:'라운드 승리',passed:'패스! 1칸 뒤로',undone:'되돌렸어요',win:'🏁 {n} 도착! +5점',lapNote:'아직 끝이 아니에요! {g}점을 넘겨야 최종 우승',words:'말한 단어',avg:'평균 응답',lands:'내 땅',steps:['2글자 1칸','3글자 2칸','4글자+ 3칸'],fastchip:'빨리 +1',start_cell:'출발',goal_cell:'도착',
   cards:[{t:'한 번 더!',d:'바로 한 번 더 말할 수 있어요.'},{t:'점프 3칸',d:'앞으로 3칸 뛰어요.'},{t:'자리 바꾸기',d:'1등 상대와 자리를 바꿔요!'},{t:'미끄러짐',d:'뒤로 2칸 미끄러졌어요.'},{t:'땅 선물',d:'지금 서 있는 칸 양옆이 내 땅이 돼요.'},
@@ -661,7 +689,7 @@ function hintWord(){ // kid list first; then any dictionary noun of 2–3 syllab
   if(!ok.length&&S.lang==='ko'&&NOUNS&&req){
     // tier 2: dictionary words of 2–3 syllables built from kid-friendly parts (종+소리, 나무+꾼), tier 3: any 2–3 syllable dictionary word
     const easy=[],any=[];
-    for(const w of NOUNS){if(w.length>3||!(w[0]===req||w[0]===DUEUM[req])||!fits(w))continue;
+    for(const w of NOUNS){if(w.length>3||!starts(req).includes(w[0])||!fits(w))continue;
       const rest=w.slice(1),head=w.slice(0,2);if((rest.length>=2&&KIDPART.has(rest))||(w.length===3&&KIDPART.has(head)&&KIDPART.has(w[2])))easy.push(w);else any.push(w);
       if(easy.length>200)break;}
     ok=easy.length?easy:any.slice(0,400);}
@@ -686,13 +714,18 @@ async function dictDef(w){ // definition from the shard that holds this first sy
 // 한방 단어: no noun starts with the last syllable (nor its 두음법칙 twin)
 // words that can follow a syllable, by first syllable (built once when the dictionary arrives)
 let BYFIRST=null;
-function followers(L){if(!BYFIRST)return [];const a=BYFIRST.get(L)||[];const d=DUEUM[L]?(BYFIRST.get(DUEUM[L])||[]):[];return d.length?a.concat(d):a;}
+function followers(L){if(!BYFIRST)return [];let a=[];for(const k of starts(L)){const b=BYFIRST.get(k);if(b)a=a.length?a.concat(b):b;}return a;}
 // 한방 단어: after this word nobody could continue — every word that starts with its last syllable is already used (or is the word itself)
 function deadEnd(w){if(!BYFIRST)return false;const L=w[w.length-1];let n=0;for(const x of followers(L)){if(x!==w&&!S.used.has(x)&&++n>=3)return false;}return true;}   // fewer than 3 words can follow: treated as a dead end
 // is there any playable word for the syllable now required?
 function hasNext(){const req=required();if(!req||!BYFIRST||S.lang!=='ko')return true;return followers(req).some(x=>check(x).ok)||WORDS.ko.some(x=>check(x).ok);}
 // 단어 등급: ★ 기본 단어장(쉬움) 1칸 · ★★ 사전 단어 2칸 · ★★★ 사전 단어 4글자 이상 3칸
 function grade(w){if(S.lang!=='ko'){const L=w.length;return L<=4?1:L<=6?2:3;}if(MEAN.ko[w])return 1;return w.length>=4?3:2;}
+// game options the grown-up picks on the first screen (kept on this device)
+const OPT={time:0,tries:0,lenient:true,mic:'tap'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('wcr-opt')||'{}'));}catch(e){}
+// 두음법칙 by the book: 름 → 늠. The easy rule also takes 음 (르 → 으), so 여름·이름·구름 can go on.
+const lenTwin=L=>{if(!OPT.lenient||!L)return null;const k=L.charCodeAt(0)-0xAC00;if(k<0||k>=11172)return null;return Math.floor(k/588)===5&&Math.floor(k%588/28)===18?String.fromCharCode(0xAC00+11*588+k%588):null;};
+const starts=L=>L?[L,DUEUM[L],lenTwin(L)].filter(Boolean):[];
 const DUEUM={'라':'나','락':'낙','란':'난','람':'남','랑':'낭','래':'내','랭':'냉','량':'양','려':'여','력':'역','련':'연','렬':'열','렴':'염','렵':'엽','령':'영','례':'예','로':'노','록':'녹','론':'논','롱':'농','뢰':'뇌','료':'요','룡':'용','루':'누','류':'유','륙':'육','륜':'윤','률':'율','륭':'융','르':'느','름':'늠','릉':'능','리':'이','린':'인','림':'임','립':'입','녀':'여','뇨':'요','뉴':'유','니':'이'};
 
 // ---------- board: a square loop of extruded tiles, Modoo-Marble style ----------
@@ -1159,7 +1192,7 @@ function buildTrail(def,n){const up=tall();
   pts=pts.slice(st).concat(pts.slice(0,st));
   const cx=pts.reduce((a,p)=>a+p[0],0)/n,cz=pts.reduce((a,p)=>a+p[1],0)/n,gap=L/n;
   const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),bx=[Math.min(...xs),Math.max(...xs)],bz=[Math.min(...zs),Math.max(...zs)];
-  return{def,gap,up,r:Math.min(1.8,gap*.45),hw:(bx[1]-bx[0])/2+3.2,hd:(bz[1]-bz[0])/2+2.6,cx:(bx[0]+bx[1])/2,cz:(bz[0]+bz[1])/2,pts:pts.map(([x,z],i)=>{const t=(i===0||i===n-1)?'':def.type?def.type(x,z):(def.river&&Math.abs(x-def.river(z))<3.3?'bridge':def.hang&&def.hang(x,z)?'hang':'');const a=pts[(i+n-1)%n],b=pts[(i+1)%n];let nx=b[1]-a[1],nz=-(b[0]-a[0]);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+  return{def,gap,up,r:Math.min(2.3,gap*.5),hw:(bx[1]-bx[0])/2+3.2,hd:(bz[1]-bz[0])/2+2.6,cx:(bx[0]+bx[1])/2,cz:(bz[0]+bz[1])/2,pts:pts.map(([x,z],i)=>{const t=(i===0||i===n-1)?'':def.type?def.type(x,z):(def.river&&Math.abs(x-def.river(z))<3.3?'bridge':def.hang&&def.hang(x,z)?'hang':'');const a=pts[(i+n-1)%n],b=pts[(i+1)%n];let nx=b[1]-a[1],nz=-(b[0]-a[0]);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
     if(up?(Math.abs(nx)>.35?nx<0:nz*(z-cz)<0):(Math.abs(nz)>.35?nz>0:nx*(x-cx)<0)){nx=-nx;nz=-nz;}   // land is built on the far side of the path, so it never hides its own stone from the camera
     return{x,z,t,nx,nz,top:t==='hang'?5:t==='bridge'?1.35:.7};})};
 }
@@ -1192,7 +1225,9 @@ function trailScene(T,sc,add,M){
       for(const s of[-1,1]){add(new T.BoxGeometry(R*2.1,.14,.14),M(d),p.x,p.top+.95,p.z+s*R*.98);for(const u of[-1,1])add(new T.CylinderGeometry(.09,.09,2.2,6),M(d),p.x+u*R*.95,p.top-.1,p.z+s*R*.98);}}
     else if(p.t==='hang'){const w=LK.bc[0];blk=add(new T.BoxGeometry(R*1.9,.3,R*1.9),[M(w),M(w),top,M(w),M(w),M(w)],p.x,p.top-.15,p.z);
       for(const u of[-1,1])add(new T.CylinderGeometry(.06,.06,2.4,5),M(LK.rc),p.x+u*R*.8,p.top+1.1,p.z,null,true);}
-    else{blk=add(new T.CylinderGeometry(R,R*1.08,.7,26),[M(q.col),top,M(q.col)],p.x,.35,p.z);blk.rotation.y=Math.PI/2;}
+    else{const st=STONE[def.id]||{},seg=st.seg||26,side=st.side||q.col;if(seg===4){q.tx.center.set(.5,.5);q.tx.rotation=-Math.PI/4;}
+      blk=add(new T.CylinderGeometry(R*(seg<8?1.08:1),R*(st.flat?1:1.08)*(seg<8?1.08:1),st.h||.7,seg),[M(side,seg<12?{flatShading:true}:undefined),top,M(side)],p.x,.35,p.z);blk.rotation.y=Math.PI/2+(seg===4?Math.PI/4:0);
+      if(st.deco)st.deco(T,add,M,p,R,i,q);}
     if(TR.up)blk.rotation.y-=Math.PI/2;   // numbers stay upright when the camera looks along the trail
     blk.userData.i=i;B3.tiles.push(blk);
     const ring=add(new T.TorusGeometry(R*.82,.22,8,28),new T.MeshBasicMaterial({color:'#ff6b4a'}),p.x,p.top+.3,p.z,null,true);ring.rotation.x=Math.PI/2;ring.visible=false;ring.receiveShadow=false;B3.rings[i]=ring;});
@@ -1286,6 +1321,18 @@ const bldH=(T,add,M,g,k)=>{const m=c=>M(c);return{k,
   sph:(r,c,x,y,z)=>add(new T.SphereGeometry(r*k,12,10),m(c),(x||0)*k,(y||0)*k,(z||0)*k,g),
   dome:(r,c,x,y,z)=>add(new T.SphereGeometry(r*k,12,8,0,Math.PI*2,0,Math.PI/2),m(c),(x||0)*k,(y||0)*k,(z||0)*k,g),
   tor:(r,t,c,x,y,z)=>add(new T.TorusGeometry(r*k,t*k,8,18),m(c),(x||0)*k,(y||0)*k,(z||0)*k,g)};};
+// the stepping stones follow the place too
+const STONE={
+  jungle:{seg:7,side:'#7d8a6a',deco(T,add,M,p,R,i){for(let k=0;k<3;k++)add(new T.SphereGeometry(.32,6,5),M('#3fa85c'),p.x+Math.cos(i*2+k*2.1)*R*1.02,.5,p.z+Math.sin(i*2+k*2.1)*R*1.02,null,true);}},
+  park:{seg:10,deco(T,add,M,p,R,i,q){const g=add(new T.TorusGeometry(R*1.0,.16,6,20),M('#ffd34d'),p.x,.66,p.z,null,true);g.rotation.x=Math.PI/2;}},
+  beach:{seg:26,side:'#e8c877',deco(T,add,M,p,R,i){for(let k=0;k<2;k++)add(new T.SphereGeometry(.3,8,5,0,Math.PI*2,0,Math.PI/2),M(k?'#ffc4dc':'#fff0f5'),p.x+Math.cos(i*3+k*3)*R*1.12,0,p.z+Math.sin(i*3+k*3)*R*1.12,null,true);}},
+  space:{seg:6,side:'#2b2340',deco(T,add,M,p,R,i,q){const g=add(new T.TorusGeometry(R*1.1,.12,6,6),new T.MeshBasicMaterial({color:q.col}),p.x,.72,p.z,null,true);g.rotation.x=Math.PI/2;g.rotation.z=Math.PI/2;}},
+  snow:{seg:6,side:'#bfe9ff',deco(T,add,M,p,R){const g=add(new T.TorusGeometry(R*1.06,.2,6,6),M('#fff'),p.x,.2,p.z,null,true);g.rotation.x=Math.PI/2;g.rotation.z=Math.PI/2;}},
+  desert:{seg:4,side:'#c9955a'},
+  sea:{seg:26,side:'#57b6e6',deco(T,add,M,p,R,i){for(let k=0;k<3;k++)add(new T.SphereGeometry(.2+k*.06,8,6),M('#d6f0ff'),p.x+Math.cos(i+k*2.2)*R*1.1,.5+k*.4,p.z+Math.sin(i+k*2.2)*R*1.1,null,true);}},
+  city:{seg:4,side:'#9a9aa6'},
+  farm:{seg:12,side:'#8a5a3c',h:.9,deco(T,add,M,p,R){const g=add(new T.TorusGeometry(R*.98,.14,6,12),M('#6e4a26'),p.x,.2,p.z,null,true);g.rotation.x=Math.PI/2;}},
+  candy:{seg:22,side:'#d9a05a',flat:true,h:.9,deco(T,add,M,p,R,i,q){const g=add(new T.TorusGeometry(R*.86,.2,8,22),M(q.col),p.x,.8,p.z,null,true);g.rotation.x=Math.PI/2;}}};
 const placeBld=()=>PLACEBLD[PLACES[PLACE].id]||null;
 const bldName=lv=>{const b=placeBld();return b?b[S.lang==='ko'?'ko':'en'][lv-1]:t('bld')[lv-1];};
 const bldEm=lv=>{const b=placeBld();return (b?b.em:['🏠','🏢','🏨'])[lv-1];};
@@ -1344,7 +1391,7 @@ function b3Build(){
   // camera: home shows the whole board, follow rides behind a moving token
   B3.home={p:new T.Vector3(9,56,66.5),l:new T.Vector3(.5,0,3)};
   if(B3.wide){const a=B3.VW/B3.VH,tn=Math.tan(17*Math.PI/180),fit=(dir,l,hw,hd)=>({l,p:l.clone().addScaledVector(dir.normalize(),Math.max(hw/(tn*a),hd/tn))});   // far enough to show the whole width and depth
-    B3.home=TRAIL?(TRAIL.up?fit(new T.Vector3(-34,58,0),new T.Vector3(TRAIL.cx-.8,0,TRAIL.cz),TRAIL.hd*1.3,TRAIL.hw*1.24):fit(new T.Vector3(0,58,34),new T.Vector3(TRAIL.cx,0,TRAIL.cz-1.2),TRAIL.hw*1.2,TRAIL.hd*1.42)):fit(new T.Vector3(4,74,44),new T.Vector3(.3,0,1.2),30,25.5);}B3.cp=B3.home.p.clone();B3.cl=B3.home.l.clone();B3.cam.position.copy(B3.cp);B3.cam.lookAt(B3.cl);B3.cam.updateMatrixWorld();
+    B3.home=TRAIL?(TRAIL.up?fit(new T.Vector3(-34,58,0),new T.Vector3(TRAIL.cx+2.2,0,TRAIL.cz),TRAIL.hd*1.16,TRAIL.hw*1.22):fit(new T.Vector3(0,58,34),new T.Vector3(TRAIL.cx,0,TRAIL.cz-.8),TRAIL.hw*1.16,TRAIL.hd*1.36)):fit(new T.Vector3(4,74,44),new T.Vector3(.3,0,1.2),30,25.5);}B3.cp=B3.home.p.clone();B3.cl=B3.home.l.clone();B3.cam.position.copy(B3.cp);B3.cam.lookAt(B3.cl);B3.cam.updateMatrixWorld();
   // tokens live in the SVG on top
   svg.innerHTML=`<g id="picks"></g><g id="fx"></g><g id="tokens">${tokensHTML()}</g>`;
   placeTokens();drawOwners();
@@ -1365,6 +1412,10 @@ function b3Owners(){
       else if(c.g==='insect'){const s=add(new T.SphereGeometry(rad*1.05,14,8,0,Math.PI*2,0,Math.PI/2),M(roofC),0,y,0,g);s.scale.y=.75;}
       else{const s=add(new T.ConeGeometry(rad*1.15,rad*1.1,c.g==='dino'?7:4),M(roofC),0,y+rad*.55,0,g);s.rotation.y=Math.PI/4;}};
     const win=(x,y,z)=>add(new T.BoxGeometry(.42*k,.5*k,.06),new T.MeshBasicMaterial({color:'#fff3c4'}),x,y,z,g,true);
+    if(TRAIL){const q=TRAIL.pts[i],R=TRAIL.r,oc=col==='#f3f0ff'?'#b9b2d6':col,mk=(geo,y,rx)=>{const o=new T.Mesh(geo,M(oc));o.position.set(q.x-p.x,y-p.y,q.z-p.z);if(rx)o.rotation.x=-Math.PI/2;o.castShadow=false;g.add(o);return o;};
+      // the whole stone turns into the owner's colour; the number stays readable in the middle
+      if(q.t)mk(new T.BoxGeometry(R*2.3,.5,R*2.3),q.top-.3);else mk(new T.CylinderGeometry(R*1.16,R*1.24,q.top+.04,28,1,true),(q.top+.04)/2-.02);
+      mk(new T.RingGeometry(R*.64,R*(q.t?1.12:1.16),28),q.top+.045,true);}
     const pb=placeBld(),kk=TRAIL?Math.min(1,TRAIL.r/1.8):k;let fhP=0;
     if(pb)fhP=(pb.make?pb.make(lv,g,col,kk,add,M,T):pb.mk(lv,bldH(T,add,M,g,kk),col))*kk;
     else if(lv===1){add(new T.BoxGeometry(1.7*k,1.3*k,1.7*k),M(col),0,.65*k,0,g);roof(1.3*k,1.25*k);add(new T.BoxGeometry(.45*k,.7*k,.06),M('#2b2340'),0,.35*k,.86*k,g,true);}
@@ -1498,7 +1549,14 @@ function chooseStop(pi,n,cb){
 }
 function resolveChoice(i){if(!choosing)return;const c=choosing;if(i<=c.from||i>c.max)return;choosing=null;$('picks').innerHTML='';$('maxbtn').hidden=true;SFX.tap();c.cb(i);}
 function initPickHandlers(){
+  const OPTDEF=[['time','⏱ 말하기 시간',[[0,'제한 없음'],[20,'20초'],[30,'30초'],[60,'60초']],'시간이 지나면 다음 사람 차례 (어린이는 1.5배)'],
+    ['tries','🎯 틀릴 수 있는 횟수',[[0,'제한 없음'],[3,'3번'],[5,'5번']],'다 쓰면 다음 사람 차례'],
+    ['lenient','🔤 두음법칙',[[true,'쉽게 (름→늠/음)'],[false,'사전대로 (름→늠)']],''],
+    ['mic','🎤 마이크',[['tap','누르고 말하기'],['always','계속 듣기']],'']];
+  const renderOpts=()=>{$('opts').innerHTML=OPTDEF.map(([k,l,v,d])=>`<div class="optrow"><span class="optl">${l}</span><span class="optv">${v.map(([x,n])=>`<button class="optchip${OPT[k]===x?' on':''}" data-o="${k}" data-v="${x}">${n}</button>`).join('')}</span>${d?`<small>${d}</small>`:''}</div>`).join('');};
+  renderOpts();$('opts').addEventListener('click',e=>{const b=e.target.closest('.optchip');if(!b)return;const k=b.dataset.o,v=b.dataset.v;OPT[k]=k==='time'||k==='tries'?+v:k==='lenient'?v==='true':v;try{localStorage.setItem('wcr-opt',JSON.stringify(OPT));}catch(e){}SFX.tap();renderOpts();});
   $('places').addEventListener('click',e=>{const b=e.target.closest('.placechip');if(!b)return;PLACE=+b.dataset.p;try{localStorage.setItem('wcr-place',PLACES[PLACE].id);}catch(e){}SFX.tap();renderPlaces();});
+  $('cards').addEventListener('click',e=>{const b=e.target.closest('.kidchip');if(!b)return;const p=S.players[+b.dataset.k];p.kid=!p.kid;SFX.tap();toast(p.name+' · '+t('kid')+' '+(p.kid?'켬':'끔'));renderStandings();});
   $('standings').addEventListener('click',e=>{const b=e.target.closest('.kidchip');if(!b)return;const p=S.players[+b.dataset.k];p.kid=!p.kid;SFX.tap();toast(p.name+' · '+t('kid')+' '+(p.kid?(S.lang==='ko'?'켬':'on'):(S.lang==='ko'?'끔':'off')));renderStandings();});
   $('viewbtn').onclick=()=>{if(B3.on){b3Off(false);}else{try{localStorage.removeItem('wcr-flat');}catch(e){}B3.ok=null;B3.frames=0;B3.slow=0;drawBoard();}SFX.tap();};
   $('board').addEventListener('click',e=>{const el=e.target.closest('.pickring,.tile');if(!el)return;const i=+el.dataset.i;
@@ -1732,7 +1790,7 @@ function startGame(){
   drawBoard();startTurn();window.scrollTo({top:0,behavior:'smooth'});
   if(S.lang==='ko')for(let i=0;i<32;i++){if(!VCLIP[i]){VCLIP[i]=new Audio('voice/v'+i+'.mp3');VCLIP[i].preload='auto';}}
   SFX.music.start();burst('🏆',g45(t('goalLine')).replace('🏆 ',''),'',{small:true,ms:2800,scroll:false});SFX.chance();
-  if(rec&&!micBlocked){$('mic').classList.add('auto');startListening();}
+  if(rec&&!micBlocked&&autoMic){$('mic').classList.add('auto');startListening();}
 }
 function toSetup(){S.phase='setup';S.picking=0;stopListening();clearInterval(timerId);$('wincard').hidden=true;$('turncard').hidden=true;$('boardcard').hidden=true;$('setup').hidden=false;$('rulescard').hidden=false;renderPicker();window.scrollTo({top:0});}
 $('again').onclick=toSetup;$('quit').onclick=toSetup;
@@ -1755,7 +1813,7 @@ function startTurn(){
   const rd=S.trap===S.turn?S.riddle:null;renderRiddle();
   if(S.finalRound)$('who').innerHTML+=`<span class="trapchip" style="background:var(--ink);animation:none">${t('lastTurn')}</span>`;
   $('needlbl').textContent=req?t('needlbl'):'';
-  $('syl').textContent=req?(S.lang==='ko'&&DUEUM[req]?req+'/'+DUEUM[req]:req):(rd0&&rd0.free?'':t('any'));$('syl').classList.toggle('any',!req);
+  $('syl').textContent=req?(S.lang==='ko'?starts(req).join('/'):req):(rd0&&rd0.free?'':t('any'));$('syl').classList.toggle('any',!req);$('syl').classList.toggle('long',!!req&&$('syl').textContent.length>3);
   $('lastword').innerHTML=S.last&&!(rd0&&rd0.free)?`${t('last')}: <b>${S.last}</b><span class="m" id="lastm"></span>`:'';
   if(S.last&&!(rd0&&rd0.free))defineWord(S.last).then(m=>{const el=$('lastm');if(el&&m)el.textContent=m;});
   $('hint').textContent=rec&&!micBlocked?(autoMic?t('listening'):t('tapMic')):(micBlocked?t('micDenied'):t('noMic'));
@@ -1765,9 +1823,18 @@ function startTurn(){
   $('placetip').innerHTML=S.lang==='ko'?`${PLACES[PLACE].e} <b>${PLACES[PLACE].ko}</b>에 어울리는 말을 하면 +1점`:'';
   S.turnStart=performance.now();if(S.riddle&&S.trap===S.turn)S.riddle.live=true;typedAt=null;typeHold=0;clearInterval(timerId);timerId=setInterval(tick,200);tick();
   busy=false;
+  {const key=S.turn+'|'+S.history.length;if(key!==turnKey){turnKey=key;tries=0;if(OPT.mic==='tap'&&autoMic){autoMic=false;stopListening();$('mic').classList.remove('auto');}turnBanner(p,req,rd0);}}
+  $('hint').textContent=rec&&!micBlocked?(autoMic?t('listening'):t('tapMic')):(micBlocked?t('micDenied'):t('noMic'));
+  if(OPT.time&&!(S.trap===S.turn)&&!(S.toll&&S.toll.pi===S.turn))$('who').innerHTML+=`<span class="clockchip">⏱ <b id="turnclock">${turnLimit(p)}</b></span>`;
   if(autoMic&&rec&&!micBlocked){$('mic').classList.add('auto');if(listening)$('hint').textContent=t('listening');else scheduleRestart(250);}
 }
 function elapsed(){return (performance.now()-S.turnStart)/1000;}
+let turnKey='',tries=0;const turnLimit=p=>Math.round(OPT.time*(p.kid?1.5:1));
+// big card in the middle when a turn begins: whose turn, and the syllable to start with
+function turnBanner(p,req,rd){const el=$('turnbanner');if(!el||(rd&&rd.free))return;
+  el.innerHTML=`<span class="tbwho">${charSVG(CHARS[p.ch],56)}<b>${S.lang==='ko'?p.name+' 차례!':p.name+"'s turn!"}</b></span>`+(req?`<span class="tbsyl">${S.lang==='ko'?starts(req).join(' / '):req}</span><small>${S.lang==='ko'?'(으)로 시작하는 말':'start with this'}</small>`:`<span class="tbsyl any">${t('any')}</span>`)+(S.lang==='ko'?`<small>${PLACES[PLACE].e} ${PLACES[PLACE].ko} 말이면 +1점</small>`:'');
+  el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(turnBanner.id);turnBanner.id=setTimeout(()=>{el.hidden=true;},1900);}
+function autoPass(msg){toast(msg);SFX.pass&&SFX.pass();setTimeout(()=>{if(S.phase==='play'&&!busy)$('pass').onclick();},700);}
 function fastBonus(sec,kid){return sec<(kid?10:5)?1:0;}
 let typedAt=null,typeHold=0;   // typing: the time counts until the first key, and quiz clocks wait (up to 20 s) while a word is being typed
 const typingNow=()=>$('typed').value.trim()&&typeHold<20;
@@ -1791,6 +1858,11 @@ function tick(){const p=S.players[S.turn];
     const left=tollLimit(p)-elapsed();const el=$('trapclock');const n=Math.max(0,Math.ceil(left));if(el)el.textContent=n;
     if(n<=5&&n>0&&n!==lastBeep){lastBeep=n;SFX.tap();}
     if(left<=0)tollTimeout();}
+  else if(OPT.time&&S.phase==='play'){   // optional clock for an ordinary turn: waits while a word is judged, typed, or a card is open
+    if(!accepting()||pending||typingNow()||!$('finale').hidden){S.turnStart+=200;return;}
+    const left=turnLimit(p)-elapsed(),n=Math.max(0,Math.ceil(left)),el=$('turnclock');if(el)el.textContent=n;
+    if(n<=5&&n>0&&n!==lastBeep){lastBeep=n;SFX.tap();}
+    if(left<=0){clearInterval(timerId);autoPass(S.lang==='ko'?'⏱ 시간 끝! 다음 사람 차례':'Time is up!');}}
 }
 // ---------- side quizzes in the style of a Korean word quiz show: initial consonants, doubled sound words, association ----------
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -1895,7 +1967,10 @@ function armFinal(){if(S.finalRound)return;const sc=S.players.map((_,i)=>scoreOf
 // every score change is announced: a +N badge on that player, and a line in the feed saying why
 let lastScores=null,whyNote='',feed=[],deltaShow={};
 function why(m){whyNote=m||'';if(m)SFX.coin();}
-function renderStandings(){
+function renderCards(){const el=$('cards');if(!el)return;
+  el.innerHTML=S.players.map((p,i)=>{const c=CHARS[p.ch].c==='#fff'?'#b9b2d6':CHARS[p.ch].c,sc=scoreOf(i),land=Object.values(S.owner).filter(o=>o===i).length,act=i===S.turn;
+    return `<div class="pcard${act?' act':''}" style="--pc:${c}">${act?`<i class="now">${S.lang==='ko'?'지금 차례':'now'}</i>`:''}<span class="av">${charSVG(CHARS[p.ch],34)}</span><span class="nm">${p.name}</span><b class="sc">${sc}</b><span class="gl">/${GOAL}</span><span class="ld"><i></i>${S.lang==='ko'?'땅':'land'} ${land}</span><button class="kidchip${p.kid?' on':''}" data-k="${i}" title="${t('kid')}">🧒</button><span class="bar"><i style="width:${Math.min(100,sc/GOAL*100)}%"></i></span></div>`;}).join('');el.dataset.n=S.players.length;}
+function renderStandings(){renderCards();
   const sc=S.players.map((_,i)=>scoreOf(i));
   if(lastScores&&lastScores.length===sc.length){sc.forEach((v,i)=>{const d=v-lastScores[i];if(d){deltaShow[i]={d,until:performance.now()+1500};
     feed.unshift({neg:d<0,txt:`${S.players[i].name} ${d>0?'+':''}${d}${t('score')}`+(whyNote?' · '+whyNote:(d<0?' · '+t('whyTaken'):''))});if(d>0)SFX.good();}});feed=feed.slice(0,3);whyNote='';}
@@ -1928,7 +2003,7 @@ function check(word){
     else if(w!==rd.w)return{ok:false,why:t('riddleNo')};}
   if(S.lang==='ko'){
     if(w.length<2)return{ok:false,why:t('tooShort')};
-    if(req&&w[0]!==req&&w[0]!==DUEUM[req])return{ok:false,why:t('wrongStart',{s:DUEUM[req]?req+'/'+DUEUM[req]:req})};
+    if(req&&!starts(req).includes(w[0]))return{ok:false,why:t('wrongStart',{s:starts(req).join('/')})};
   }else{
     if(w.length<3)return{ok:false,why:t('tooShort')};
     if(req&&w[0]!==req.toLowerCase())return{ok:false,why:t('wrongStart',{s:req})};
@@ -1944,7 +2019,7 @@ function showHeard(word,sec){
   $('override').hidden=!r.soft;
   const p=S.players[S.turn];const stp=r.ok?lenSteps(r.w)+fastBonus(sec,p.kid):0;
   $('why').textContent=r.ok?(S.trap===S.turn?t('escaped').replace('!','?'):(S.lang==='ko'?`→ ${stp}칸 전진`:`→ move ${stp}`)):(r.soft?r.why+' — '+(S.lang==='ko'?'어른이 인정하면 2칸':'allow for 2 steps'):r.why);$('why').style.color=r.ok?'var(--good)':'var(--bad)';
-  $('accept').disabled=!r.ok;$('heard').classList.toggle('show',!r.ok);if(!r.ok){SFX.bad();const k=voiceKey();tk.length=0;if(k)voice(VMAP[k]);else say(r.why);}
+  $('accept').disabled=!r.ok;$('heard').classList.toggle('show',!r.ok);if(!r.ok&&!r.soft&&OPT.tries&&S.trap!==S.turn&&!(S.toll&&S.toll.pi===S.turn)){tries++;const left=OPT.tries-tries;$('why').textContent+=S.lang==='ko'?(left>0?` · 남은 기회 ${left}번`:' · 기회를 다 썼어요'):'';if(left<=0)setTimeout(()=>autoPass('🎯 기회 끝! 다음 사람 차례'),1500);}if(!r.ok){SFX.bad();const k=voiceKey();tk.length=0;if(k)voice(VMAP[k]);else say(r.why);}
   $('meaning').textContent='';
   if(r.ok)defineWord(pending.word).then(m=>{if(pending&&pending.word===r.w)$('meaning').textContent=m||'';});
 }
@@ -2212,7 +2287,7 @@ class NativeSR{
 }
 const SR=CapSR?NativeSR:(window.SpeechRecognition||window.webkitSpeechRecognition);
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let gotResult=false,micBlocked=false,autoMic=true,restartId=null,busy=false,failStreak=0,lastWordAt=0,lastWord='',interimId=null,lastInterim='';
+let gotResult=false,micBlocked=false,autoMic=OPT.mic==='always',restartId=null,busy=false,failStreak=0,lastWordAt=0,lastWord='',interimId=null,lastInterim='';
 // One long-lived recognition session (continuous + interim) instead of start/stop every turn: fewer system beeps on Android,
 // no gap between turns, and a live transcript under the mic. Results are only USED while a player may answer (accepting()).
 function showMissed(){SFX.bad();pending=null;$('heardword').textContent='…';$('heardword').className='word no';$('why').textContent=t('nothing');$('accept').disabled=true;$('heard').classList.add('show');$('hint').textContent='';}
