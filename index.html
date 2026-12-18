@@ -572,6 +572,7 @@ body.wide .burst .bword{font-size:3.2rem} body.wide .burst .bline{font-size:1.4r
   <div class="row"><button class="primary" id="fagain" style="font-size:1.3rem;padding:14px 36px"></button></div>
 </div>
 <div class="overlay" id="vehov" hidden><div class="cardface" style="border-color:var(--sky,#4fb6ff)"><div class="eyebrow" style="color:#2a7fc4" id="vehey">🚉 기차역</div><h2 id="vehttl">무엇을 탈까요?</h2><div id="vehlist"></div></div></div>
+<div class="overlay" id="quitov" hidden style="z-index:60"><div class="cardface"><div class="eyebrow" style="font-size:2rem">🏠</div><h2 id="quitttl">게임을 그만할까요?</h2><p id="quitdesc">지금까지 한 게임은 사라지고 첫 화면으로 돌아가요.</p><div class="row" style="gap:10px;justify-content:center"><button id="quitno" class="primary">계속 하기</button><button id="quityes">그만하기</button></div></div></div>
 <div class="overlay" id="overlay" hidden><div class="cardface"><div class="eyebrow" data-t="chance">찬스 카드</div><h2 id="cardttl"></h2><p id="carddesc"></p><button class="primary" id="cardok" data-t="ok">확인</button></div></div>
 
 <script src="three.min.js"></script>
@@ -1937,7 +1938,15 @@ function startGame(){
   if(rec&&!micBlocked&&autoMic){$('mic').classList.add('auto');startListening();}
 }
 function toSetup(){S.phase='setup';S.picking=0;stopListening();clearInterval(timerId);$('wincard').hidden=true;$('turncard').hidden=true;$('boardcard').hidden=true;$('setup').hidden=false;$('rulescard').hidden=false;renderPicker();window.scrollTo({top:0});}
-$('again').onclick=toSetup;$('quit').onclick=toSetup;
+$('again').onclick=toSetup;
+// leaving a game always asks first — from the 🏠 button and from the phone's back button
+function askQuit(){const en=S.lang==='en';$('quitttl').textContent=en?'Stop this game?':'게임을 그만할까요?';$('quitdesc').textContent=en?'This game will be lost and you go back to the first screen.':'지금까지 한 게임은 사라지고 첫 화면으로 돌아가요.';$('quitno').textContent=en?'Keep playing':'계속 하기';$('quityes').textContent=en?'Stop':'그만하기';$('quitov').hidden=false;}
+$('quit').onclick=askQuit;$('quitno').onclick=()=>{$('quitov').hidden=true;};$('quityes').onclick=()=>{$('quitov').hidden=true;toSetup();};
+(()=>{let A=null;try{const C=window.Capacitor;A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App||null;}catch(e){}
+  if(!A)return;A.addListener('backButton',()=>{
+    if(!$('quitov').hidden){$('quitov').hidden=true;return;}
+    if(!$('setup').hidden){A.exitApp();return;}   // already on the first screen: leave the app
+    askQuit();});})();
 // next lap: lands and buildings stay, positions and the word chain reset
 function lapReset(){S.round++;S.players.forEach(p=>{p.pos=0;p.times=[];p.words=0;});S.last='';S.used=new Set();S.history=[];S.trap=null;S.riddle=null;S.toll=null;S.challenge=null;S.freepass=S.players.map(()=>false);S.double=S.players.map(()=>false);S.phase='play';
   $('wincard').hidden=true;$('turncard').hidden=false;drawBoard();}
