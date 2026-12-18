@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>끝말잇기 레이스</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&family=Fredoka:wght@500;700&display=swap">
@@ -383,7 +384,10 @@ details.scorehelp summary{cursor:pointer;font-family:var(--display);color:var(--
 
 .dock{display:contents}
 /* wide 3D: the scene fills the screen, everything else floats over it */
-body.wide:has(#boardcard:not([hidden])){padding:0;overflow:hidden}
+html,body{overflow-x:hidden;overscroll-behavior:none} header{flex-wrap:wrap}
+html:has(body.wide #boardcard:not([hidden])){overflow:hidden}
+body.wide:has(#boardcard:not([hidden])){padding:0;overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
+body.wide .app:has(> #boardcard:not([hidden])) #buildtag{display:none}
 body.wide .app:has(> #boardcard:not([hidden])){display:block;height:100dvh;max-width:none;position:relative}
 body.wide .app:has(> #boardcard:not([hidden])) > #boardcard{position:fixed;inset:0;padding:0;background:none;box-shadow:none;overflow:hidden;border-radius:0}
 body.wide .app:has(> #boardcard:not([hidden])) .boardwrap{position:absolute;inset:0;width:auto;margin:0}
@@ -413,6 +417,18 @@ body.wide .app:has(> #boardcard:not([hidden])) .dock .heard.show,body.wide .app:
 body.wide .app:has(> #boardcard:not([hidden])) .dock .heard{gap:4px} body.wide .app:has(> #boardcard:not([hidden])) .dock .heard .word{font-size:1.5rem} body.wide .app:has(> #boardcard:not([hidden])) .dock button{padding:7px 14px;font-size:.95rem}
 body.wide .app:has(> #boardcard:not([hidden])) .log{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:#fff;border-radius:16px;padding:10px;max-height:70dvh;overflow:auto;width:min(420px,70vw);pointer-events:auto}
 body.wide .app:has(> #boardcard:not([hidden])) > #wincard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(380px,60vw);max-height:92dvh;overflow:auto}
+@media (orientation:portrait){
+  body.wide .app:has(> #boardcard:not([hidden])) .who{max-width:58vw}
+  body.wide .app:has(> #boardcard:not([hidden])) .need{top:46px}
+  body.wide .app:has(> #boardcard:not([hidden])) .standings{top:98px}
+  body.wide .app:has(> #boardcard:not([hidden])) .placetip{top:134px;max-width:92vw;font-size:.68rem}
+  body.wide .app:has(> #boardcard:not([hidden])) .riddle{top:164px;max-width:92vw;width:max-content}
+  body.wide .app:has(> #boardcard:not([hidden])) .mic{width:76px;height:76px;bottom:12px}
+  body.wide .app:has(> #boardcard:not([hidden])) .hint{right:auto;left:50%;transform:translateX(-50%);bottom:96px;max-width:80vw}
+  body.wide .app:has(> #boardcard:not([hidden])) .dock{width:92vw;bottom:124px}
+  body.wide .app:has(> #boardcard:not([hidden])) .tools button{padding:5px 7px}
+  body.wide .app:has(> #boardcard:not([hidden])) > #wincard{width:88vw}
+}
 </style>
 
 <div class="app">
@@ -1003,22 +1019,23 @@ function placeProps(T,sc,add,M){
 // A place can also define a TRAIL: instead of the square ring, the same N tiles sit along a winding closed path through the scenery
 // (still a loop, so laps, land and tolls work exactly as before). tileRect()/center() read the trail, so tokens, picks and land follow it.
 let TRAIL=null;
-const wideWanted=()=>innerWidth>innerHeight&&innerWidth>=600;
+const wideWanted=()=>true;   // the 3D scene always fills the screen; upright phones look along the trail instead of across it
+const tall=()=>innerHeight>innerWidth;
 const TRAILS={
   jungle:{hw:32,hd:15.5,
     curve:t=>[28*Math.cos(t)+3.5*Math.cos(3*t+.5),11.5*Math.sin(t)+3.3*Math.sin(2*t+.9)+1.6*Math.sin(5*t)+1],
     start:[-27,9],river:z=>-7+4*Math.sin(z/6),
     type(x,z){return Math.abs(x-this.river(z))<3.3?'bridge':x>25.9?'hang':'';}}
 };
-function buildTrail(def,n){
+function buildTrail(def,n){const up=tall();
   const K=3000,S=[];let L=0,pp=def.curve(0);for(let i=1;i<=K;i++){const q=def.curve(i/K*2*Math.PI);L+=Math.hypot(q[0]-pp[0],q[1]-pp[1]);S.push([L,q]);pp=q;}
   let pts=[],j=0;for(let i=0;i<n;i++){const d=L*i/n;while(S[j][0]<d)j++;pts.push(S[j][1]);}
   pts.reverse();   // numbers run left → right along the near side first
   let st=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-def.start[0],p[1]-def.start[1]);if(d<bd){bd=d;st=i;}});
   pts=pts.slice(st).concat(pts.slice(0,st));
   const cx=pts.reduce((a,p)=>a+p[0],0)/n,cz=pts.reduce((a,p)=>a+p[1],0)/n,gap=L/n;
-  return{def,gap,r:Math.min(1.8,gap*.45),hw:def.hw,hd:def.hd,pts:pts.map(([x,z],i)=>{const t=(i===0||i===n-1)?'':def.type(x,z);const a=pts[(i+n-1)%n],b=pts[(i+1)%n];let nx=b[1]-a[1],nz=-(b[0]-a[0]);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
-    if(Math.abs(nz)>.35?nz>0:nx*(x-cx)<0){nx=-nx;nz=-nz;}   // land is built on the far side of the path, so it never hides its own stone from the camera
+  return{def,gap,up,r:Math.min(1.8,gap*.45),hw:def.hw,hd:def.hd,pts:pts.map(([x,z],i)=>{const t=(i===0||i===n-1)?'':def.type(x,z);const a=pts[(i+n-1)%n],b=pts[(i+1)%n];let nx=b[1]-a[1],nz=-(b[0]-a[0]);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+    if(up?(Math.abs(nx)>.35?nx<0:nz*(z-cz)<0):(Math.abs(nz)>.35?nz>0:nx*(x-cx)<0)){nx=-nx;nz=-nz;}   // land is built on the far side of the path, so it never hides its own stone from the camera
     return{x,z,t,nx,nz,top:t==='hang'?5:t==='bridge'?1.35:.7};})};
 }
 function trailScene(T,sc,add,M){
@@ -1051,6 +1068,7 @@ function trailScene(T,sc,add,M){
     else if(p.t==='hang'){const w='#8a5a2c';blk=add(new T.BoxGeometry(R*1.9,.3,R*1.9),[M(w),M(w),top,M(w),M(w),M(w)],p.x,p.top-.15,p.z);
       for(const u of[-1,1])add(new T.CylinderGeometry(.06,.06,2.4,5),M('#3f8f3a'),p.x+u*R*.8,p.top+1.1,p.z,null,true);}
     else{blk=add(new T.CylinderGeometry(R,R*1.08,.7,26),[M(q.col),top,M(q.col)],p.x,.35,p.z);blk.rotation.y=Math.PI/2;}
+    if(TR.up)blk.rotation.y-=Math.PI/2;   // numbers stay upright when the camera looks along the trail
     blk.userData.i=i;B3.tiles.push(blk);
     const ring=add(new T.TorusGeometry(R*.82,.22,8,28),new T.MeshBasicMaterial({color:'#ff6b4a'}),p.x,p.top+.3,p.z,null,true);ring.rotation.x=Math.PI/2;ring.visible=false;ring.receiveShadow=false;B3.rings[i]=ring;});
   // the hanging stretch: a vine between two big trees
@@ -1157,7 +1175,7 @@ function b3Build(){
   // camera: home shows the whole board, follow rides behind a moving token
   B3.home={p:new T.Vector3(9,56,66.5),l:new T.Vector3(.5,0,3)};
   if(B3.wide){const a=B3.VW/B3.VH,tn=Math.tan(17*Math.PI/180),fit=(dir,l,hw,hd)=>({l,p:l.clone().addScaledVector(dir.normalize(),Math.max(hw/(tn*a),hd/tn))});   // far enough to show the whole width and depth
-    B3.home=TRAIL?fit(new T.Vector3(0,58,34),new T.Vector3(.8,0,2.6),TRAIL.hw*1.22,TRAIL.hd*1.2):fit(new T.Vector3(4,74,44),new T.Vector3(.3,0,1.2),30,25.5);}B3.cp=B3.home.p.clone();B3.cl=B3.home.l.clone();B3.cam.position.copy(B3.cp);B3.cam.lookAt(B3.cl);B3.cam.updateMatrixWorld();
+    B3.home=TRAIL?(TRAIL.up?fit(new T.Vector3(-34,58,0),new T.Vector3(1.5,0,.6),TRAIL.hd*1.3,TRAIL.hw*1.12):fit(new T.Vector3(0,58,34),new T.Vector3(.8,0,2.6),TRAIL.hw*1.22,TRAIL.hd*1.2)):fit(new T.Vector3(4,74,44),new T.Vector3(.3,0,1.2),30,25.5);}B3.cp=B3.home.p.clone();B3.cl=B3.home.l.clone();B3.cam.position.copy(B3.cp);B3.cam.lookAt(B3.cl);B3.cam.updateMatrixWorld();
   // tokens live in the SVG on top
   svg.innerHTML=`<g id="picks"></g><g id="fx"></g><g id="tokens">${tokensHTML()}</g>`;
   placeTokens();drawOwners();
@@ -1196,7 +1214,7 @@ function b3Frame(now){
   if(!calm())B3.anim.forEach(f=>f(t));
   const k=1-Math.exp(-dt*13);S.players.forEach((p,i)=>{if(B3.tg[i]){if(!B3.tw[i])B3.tw[i]=B3.tg[i].clone();else B3.tw[i].lerp(B3.tg[i],calm()?1:k);}});
   // camera
-  let tp=B3.home.p,tl=B3.home.l;if(B3.follow!=null&&B3.tw[B3.follow]){const v=B3.tw[B3.follow];tl=new T.Vector3(v.x,2,v.z);tp=new T.Vector3(v.x*.82+3,17,v.z+22);}
+  let tp=B3.home.p,tl=B3.home.l;if(B3.follow!=null&&B3.tw[B3.follow]){const v=B3.tw[B3.follow];tl=new T.Vector3(v.x,2,v.z);tp=TRAIL&&TRAIL.up?new T.Vector3(v.x-22,17,v.z*.82):new T.Vector3(v.x*.82+3,17,v.z+22);}
   const ck=1-Math.exp(-dt*5);B3.cp.lerp(tp,ck);B3.cl.lerp(tl,ck);B3.cam.position.copy(B3.cp);B3.cam.lookAt(B3.cl);B3.cam.updateMatrixWorld();
   // rings on the tiles that can be picked
   const pulse=1+Math.sin(t*7)*.12;for(let i=0;i<N;i++){const r=B3.rings[i];if(!r)continue;const on=choosing?(i>choosing.from&&i<=choosing.max):flagging?flagging.set.has(i):false;r.visible=on;if(on){r.scale.setScalar(pulse);r.material.color.set(flagging?'#2a7fc4':'#ff6b4a');}}
@@ -1223,7 +1241,7 @@ function b3Fx(now,dt){
       else{const s=Math.sin(u*Math.PI);c.scale.setScalar(k*(1+s*.2));c.position.y=.27+s*(pu.kind==='place'?.9:1.6);if(pu.kind==='goal')c.rotation.y+=dt*9;}}}
   if(B3.rocket&&B3.launch){const u=(now-B3.launch)/2600,r=B3.rocket;if(u>=1){B3.launch=0;r.position.y=.27;}else{r.position.y=.27+(u<.6?Math.pow(u/.6,2)*34:34*(1-(u-.6)/.4));if(u<.6&&Math.random()<.5)b3Burst([r.position.x,r.position.y+.5,r.position.z],['#ffb000','#fff','#ff6b4a'],1,2);}}
 }
-let rszId;addEventListener('resize',()=>{clearTimeout(rszId);rszId=setTimeout(()=>{if(S.phase!=='play'||$('boardcard').hidden)return;const w=b3Possible()&&wideWanted();if(w!==!!B3.wide||(w&&Math.abs(B3.VW-448*innerWidth/innerHeight)>4)){drawBoard();renderStandings();}},250);});
+let rszId;addEventListener('resize',()=>{clearTimeout(rszId);rszId=setTimeout(()=>{if(S.phase!=='play'||$('boardcard').hidden)return;const w=b3Possible()&&wideWanted();if(w!==!!B3.wide||(w&&Math.abs(B3.VW-448*innerWidth/innerHeight)>4)||(TRAIL&&TRAIL.up!==tall())){drawBoard();renderStandings();}},250);});
 function b3Off(auto){B3.on=false;B3.ok=false;try{localStorage.setItem('wcr-flat','1');}catch(e){}$('b3').style.display='none';$('board').classList.remove('b3');if(auto)toast(S.lang==='ko'?'기기가 느려서 가벼운 판으로 바꿨어요':'Switched to the light board');drawBoard();renderView();}
 function renderView(){const b=$('viewbtn');if(b){b.hidden=!window.THREE;b.textContent=B3.on?'2D':'3D';}}
 function drawBoard(){
