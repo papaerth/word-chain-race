@@ -445,6 +445,7 @@ body.wide .app:has(> #boardcard:not([hidden])) > #wincard{position:fixed;left:50
     <details class="more"><summary id="moresum">자세한 규칙 보기</summary><div class="howto" id="rules"></div></details>
   </section>
 
+  <div id="buildtag" style="font-size:.7rem;color:var(--muted);text-align:center"></div>
   <!-- SCREEN 2: race -->
   <section class="card" id="boardcard" hidden>
     <div class="boardwrap"><canvas id="b3"></canvas><button class="viewbtn" id="viewbtn" hidden>2D</button>
@@ -2075,6 +2076,7 @@ if(SR){rec=new SR();rec.interimResults=true;rec.continuous=!IOS;rec.maxAlternati
   rec.onend=()=>{listening=false;$('mic').classList.remove('listening');setLive('');micLog('end');if(autoMic)scheduleRestart(250);};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListening();else if(autoMic)scheduleRestart(400);});
 }
+{const b=$('buildtag');if(b)b.textContent=window.WCR_BUILD?'버전 '+window.WCR_BUILD:'';}
 micLog(CapSR?'앱 인식 준비됨':SR?'브라우저 인식 준비됨':'음성 인식 없음');
 // tap: toggles always-listening (the first tap is also what asks the browser for permission)
 $('mic').onclick=()=>{
