@@ -590,7 +590,7 @@ function hintWord(){ // kid list first; then any dictionary noun of 2–3 syllab
 // ---------- 표준국어대사전 명사 목록 (dict/nouns.txt) — loaded in the background; until it arrives every word is accepted ----------
 let NOUNS=null,STARTS=null,dictState='loading';const defShards={};
 (async()=>{try{const [a,b]=await Promise.all([fetch('dict/nouns.txt'),fetch('dict/starts.txt')]);if(!a.ok||!b.ok)throw 0;
-  NOUNS=new Set((await a.text()).split('\n'));STARTS=new Set(await b.text());
+  NOUNS=new Set((await a.text()).split(/\r?\n/).filter(Boolean));STARTS=new Set((await b.text()).replace(/\s/g,''));   // \r: Windows checkouts turn the line ends into CRLF
   BYFIRST=new Map();for(const w of NOUNS){if(w.length<2)continue;const k=w[0];let arr=BYFIRST.get(k);if(!arr){arr=[];BYFIRST.set(k,arr);}arr.push(w);}
   dictState='ready';}catch(e){dictState='none';}
   const el=document.getElementById('dictbadge');if(el){el.textContent=dictState==='ready'?'📖 표준국어대사전 ON':'📖 사전 없음';el.hidden=false;}})();
