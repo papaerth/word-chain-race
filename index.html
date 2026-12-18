@@ -1770,13 +1770,15 @@ let burstId;
 const VOICE={on:true,speaking:false,until:0,last:'',lastAt:0};
 try{VOICE.on=localStorage.getItem('wcr-voice')!=='0';}catch(e){}
 const voiceBusy=()=>VOICE.speaking||performance.now()<VOICE.until;
+// in the app the phone's recogniser hears the guide voice through the speaker: drop the session that is listening and start a new one after the voice
+function deafen(){try{if(CapSR&&listening){stopListening();if(autoMic)scheduleRestart(400);}}catch(e){}}
 // recorded guide voice (Korean): one short clip per kind of event. English keeps the device voice.
 const VMAP={upgrade:12,goalLine:0,notInDict:1,used:2,wrongStart:3,tooShort:4,notHangul:4,deadEnd:5,riddleNo:6,claim:11,tollQuiz:14,tollOk:15,tollFail:16,slipped:16,trapRiddle:17,trap:17,escaped:18,trapTime:19,station:21,bonus:22,lastRound:25,noword:28,riddleOk:30,works:31};
 const VCLIP=[];
 function voice(i){
   if(i==null||!VOICE.on||SFX.isMuted()||S.lang!=='ko')return;const now=performance.now();if(i===VOICE.lastI&&now-VOICE.lastAt<2500)return;VOICE.lastI=i;VOICE.lastAt=now;
-  try{if(VOICE.cur)VOICE.cur.pause();const a=VCLIP[i]||(VCLIP[i]=new Audio('voice/v'+i+'.mp3'));a.currentTime=0;VOICE.cur=a;VOICE.speaking=true;
-    const end=()=>{if(VOICE.cur===a){VOICE.speaking=false;VOICE.until=performance.now()+250;}};a.onended=end;a.onerror=end;const pr=a.play();if(pr&&pr.catch)pr.catch(end);setTimeout(end,4500);}catch(e){VOICE.speaking=false;}
+  try{if(VOICE.cur)VOICE.cur.pause();const a=VCLIP[i]||(VCLIP[i]=new Audio('voice/v'+i+'.mp3'));a.currentTime=0;VOICE.cur=a;VOICE.speaking=true;deafen();
+    const end=()=>{if(VOICE.cur===a){VOICE.speaking=false;VOICE.until=performance.now()+(CapSR?700:250);}};a.onended=end;a.onerror=end;const pr=a.play();if(pr&&pr.catch)pr.catch(end);setTimeout(end,4500);}catch(e){VOICE.speaking=false;}
 }
 const voiceKey=()=>{for(let i=tk.length-1;i>=0;i--)if(tk[i] in VMAP)return tk[i];return null;};
 function say(txt){
@@ -1786,7 +1788,7 @@ function say(txt){
   if(!txt)return;const now=performance.now();if(txt===VOICE.last&&now-VOICE.lastAt<4000)return;VOICE.last=txt;VOICE.lastAt=now;
   try{const u=new SpeechSynthesisUtterance(txt);u.lang=S.lang==='ko'?'ko-KR':'en-US';u.rate=1.12;u.pitch=1.15;
     const end=()=>{VOICE.speaking=false;VOICE.until=performance.now()+300;};u.onend=end;u.onerror=end;
-    speechSynthesis.cancel();VOICE.speaking=true;speechSynthesis.speak(u);setTimeout(()=>{if(VOICE.speaking)end();},Math.min(7000,1200+txt.length*170));}catch(e){VOICE.speaking=false;}
+    speechSynthesis.cancel();VOICE.speaking=true;deafen();speechSynthesis.speak(u);setTimeout(()=>{if(VOICE.speaking)end();},Math.min(7000,1200+txt.length*170));}catch(e){VOICE.speaking=false;}
 }
 function burst(word,line,total,opts){
   opts=opts||{};{const k=voiceKey();tk.length=0;if(k==='upgrade')voice(String(line).includes(T.ko.bld[2])?13:12);else if(k)voice(VMAP[k]);else if(word==='⏰')voice(19);else if(word==='🚩')voice(23);else if(opts.small&&line)say(line);}const el=$('burst');el.hidden=false;el.className='burst'+(opts.small?' small':'');
@@ -1845,6 +1847,7 @@ function setLive(txt){const el=$('live');if(!el)return;el.textContent=txt||'';el
 function startListening(){
   if(!rec||micBlocked){$('hint').textContent=micBlocked?t('micDenied'):t('noMic');$('typed').focus();return;}
   if(listening)return;
+  if(CapSR&&voiceBusy()){micLog('안내 음성 끝나길 기다림');scheduleRestart(300);return;}
   if(!canListen()){micLog('대기: '+(S.phase!=='play'?'게임 전':!$('overlay').hidden?'창 열림':!$('finale').hidden?'피날레':document.hidden?'화면 꺼짐':'?'));return;}
   rec.lang=S.lang==='ko'?'ko-KR':'en-US';gotResult=false;
   try{micLog('시작 '+(CapSR?'(앱)':'(브라우저)'));rec.start();listening=true;$('mic').classList.add('listening');if(accepting())$('hint').textContent=t('listening');}
