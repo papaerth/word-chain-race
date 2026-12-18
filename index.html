@@ -1804,6 +1804,7 @@ let toastId;function toast(m){const el=$('toast');el.textContent=m;el.classList.
 // Inside the app (Capacitor) the browser's speech recognition does not exist, so the phone's own recogniser is used through a plugin.
 // NativeSR gives it the same shape as the browser object (lang, start, abort, onstart/onresult/onerror/onend), so the rest of the code is shared.
 const CapSR=(()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition||null;}catch(e){return null;}})();
+const withTimeout=(p,ms,tag)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout '+tag)),ms))]);
 class NativeSR{
   // Android order of events: 'stopped' (end of speech) comes BEFORE the final words, and errors (silence, no match) send no event at all,
   // so: wait briefly for the final words after 'stopped', and poll isListening() to notice a session that ended silently.
@@ -1818,12 +1819,15 @@ class NativeSR{
       try{const r=await CapSR.isListening();if(this.active&&!this.stopping&&r&&r.listening===false){this.stopping=true;clearTimeout(this.stopT);this.stopT=setTimeout(()=>this.finish(),600);}}catch(e){}},700);}
   start(){if(this.active)return;this.active=true;this.last=null;this.clear();
     (async()=>{try{
-      if(!this.ready){const a=await CapSR.available();if(!a||!a.available)throw new Error('unavailable');let p=await CapSR.checkPermissions();if(p.speechRecognition!=='granted')p=await CapSR.requestPermissions();if(p.speechRecognition!=='granted')throw new Error('permission');this.ready=true;}
+      if(!this.ready){micLog('앱 인식 확인 중');const a=await withTimeout(CapSR.available(),6000,'available');if(!a||!a.available)throw new Error('unavailable');
+        micLog('권한 확인 중');let p=await withTimeout(CapSR.checkPermissions(),6000,'perm');if(p.speechRecognition!=='granted'){micLog('권한 요청 중');p=await CapSR.requestPermissions();}
+        if(p.speechRecognition!=='granted')throw new Error('permission');this.ready=true;}
       if(!this.active)return;if(this.onstart)this.onstart();
-      this.t0=performance.now();this.watch();
+      this.t0=performance.now();this.watch();micLog('듣는 중');
       const res=await CapSR.start({language:this.lang,maxResults:5,partialResults:true,popup:false});
       if(res&&res.matches&&res.matches.length&&this.active){this.last=res.matches;this.finish();}   // some versions answer with the result instead of events
     }catch(e){const msg=String(e&&e.message||e);const was=this.active;this.clear();this.active=false;this.last=null;if(!was)return;
+      micLog('error: '+msg);if(/^timeout/.test(msg)){if(this.onerror)this.onerror({error:'aborted'});return;}
       const code=/permission|denied|not allowed/i.test(msg)?'not-allowed':/unavailable/i.test(msg)?'service-not-allowed':/no match|no speech|didn't understand|timeout|busy|client/i.test(msg)?'no-speech':/network/i.test(msg)?'network':'aborted';if(this.onerror)this.onerror({error:code});}})();}
   abort(){const was=this.active;this.clear();this.active=false;this.last=null;if(was){try{const r=CapSR.stop();if(r&&r.catch)r.catch(()=>{});}catch(e){}}}
 }
@@ -1840,9 +1844,10 @@ function micLog(m){const el=$('micdbg');if(el)el.textContent='🎙 '+m;}
 function setLive(txt){const el=$('live');if(!el)return;el.textContent=txt||'';el.hidden=!txt;}
 function startListening(){
   if(!rec||micBlocked){$('hint').textContent=micBlocked?t('micDenied'):t('noMic');$('typed').focus();return;}
-  if(listening||!canListen())return;
+  if(listening)return;
+  if(!canListen()){micLog('대기: '+(S.phase!=='play'?'게임 전':!$('overlay').hidden?'창 열림':!$('finale').hidden?'피날레':document.hidden?'화면 꺼짐':'?'));return;}
   rec.lang=S.lang==='ko'?'ko-KR':'en-US';gotResult=false;
-  try{rec.start();listening=true;$('mic').classList.add('listening');if(accepting())$('hint').textContent=t('listening');}
+  try{micLog('시작 '+(CapSR?'(앱)':'(브라우저)'));rec.start();listening=true;$('mic').classList.add('listening');if(accepting())$('hint').textContent=t('listening');}
   catch(err){listening=false;$('mic').classList.remove('listening');scheduleRestart(800);}
 }
 function stopListening(){clearTimeout(restartId);if(listening){try{rec.abort();}catch(e){}}listening=false;$('mic').classList.remove('listening');setLive('');}
@@ -1878,6 +1883,7 @@ if(SR){rec=new SR();rec.interimResults=true;rec.continuous=!IOS;rec.maxAlternati
   rec.onend=()=>{listening=false;$('mic').classList.remove('listening');setLive('');micLog('end');if(autoMic)scheduleRestart(250);};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListening();else if(autoMic)scheduleRestart(400);});
 }
+micLog(CapSR?'앱 인식 준비됨':SR?'브라우저 인식 준비됨':'음성 인식 없음');
 // tap: toggles always-listening (the first tap is also what asks the browser for permission)
 $('mic').onclick=()=>{
   if(!rec){$('hint').textContent=t('noMic');$('typing').hidden=false;$('typed').focus();return;}
