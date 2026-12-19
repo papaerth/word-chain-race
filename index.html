@@ -2067,6 +2067,7 @@ function tick(){const p=S.players[S.turn];
   $('mic').classList.toggle('fast',fastBonus(elapsed(),p.kid)>0);
   if(S.trap===S.turn&&S.phase==='play'&&!busy){
     if((pending&&pending.soft)||!$('overlay').hidden){S.turnStart+=200;return;}
+    if(SEQ.cur&&S.riddle&&S.riddle.type==='assoc'){S.turnStart+=200;return;}   // quiz clock waits while the hint is being read out
     if(typingNow()){S.turnStart+=200;typeHold+=.2;return;}   // clock waits only while a grown-up decides on a non-dictionary word        // clock waits while a word is being judged
     {const rd=S.riddle;if(rd&&rd.type==='assoc'&&rd.live){const k=Math.min(3,1+Math.floor(elapsed()/(trapLimit(p)/3)));if(k!==rd.shown){const up=k>1&&k>(rd.shown||1);rd.shown=k;renderRiddle();if(up){assocVoice(rd,k,false);SFX.sparkle();toast((k===2?'💡 두 번째':'💡 세 번째')+' 힌트!');}}else nextHintTick();}}
     const left=trapLimit(p)-elapsed();const el=$('trapclock');const n=Math.max(0,Math.ceil(left));if(el)el.textContent=n;
