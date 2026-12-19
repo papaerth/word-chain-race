@@ -2039,7 +2039,7 @@ function startTurn(){
   $('hintbox').hidden=true;renderHintBtn();
   renderStandings();renderLog();
   $('placetip').innerHTML=S.lang==='ko'?`${PLACES[PLACE].e} <b>${PLACES[PLACE].ko}</b>에 어울리는 말을 하면 +1점`:'';
-  S.turnStart=performance.now();if(S.riddle&&S.trap===S.turn)S.riddle.live=true;typedAt=null;typeHold=0;clearInterval(timerId);timerId=setInterval(tick,200);tick();
+  S.turnStart=performance.now();if(S.riddle&&S.trap===S.turn){if(!S.riddle.live)assocVoice(S.riddle,1,true);S.riddle.live=true;}typedAt=null;typeHold=0;clearInterval(timerId);timerId=setInterval(tick,200);tick();
   busy=false;
   {const key=S.turn+'|'+S.history.length;if(key!==turnKey){turnKey=key;tries=0;if(OPT.mic==='tap'&&autoMic){autoMic=false;stopListening();$('mic').classList.remove('auto');}turnBanner(p,req,rd0);}}
   $('hint').textContent=rec&&!micBlocked?(autoMic?t('listening'):t('tapMic')):(micBlocked?t('micDenied'):t('noMic'));
@@ -2068,7 +2068,7 @@ function tick(){const p=S.players[S.turn];
   if(S.trap===S.turn&&S.phase==='play'&&!busy){
     if((pending&&pending.soft)||!$('overlay').hidden){S.turnStart+=200;return;}
     if(typingNow()){S.turnStart+=200;typeHold+=.2;return;}   // clock waits only while a grown-up decides on a non-dictionary word        // clock waits while a word is being judged
-    {const rd=S.riddle;if(rd&&rd.type==='assoc'&&rd.live){const k=Math.min(3,1+Math.floor(elapsed()/(trapLimit(p)/3)));if(k!==rd.shown){const up=k>1&&k>(rd.shown||1);rd.shown=k;renderRiddle();if(up){SFX.sparkle();toast((k===2?'💡 두 번째':'💡 세 번째')+' 힌트!');}}else nextHintTick();}}
+    {const rd=S.riddle;if(rd&&rd.type==='assoc'&&rd.live){const k=Math.min(3,1+Math.floor(elapsed()/(trapLimit(p)/3)));if(k!==rd.shown){const up=k>1&&k>(rd.shown||1);rd.shown=k;renderRiddle();if(up){assocVoice(rd,k,false);SFX.sparkle();toast((k===2?'💡 두 번째':'💡 세 번째')+' 힌트!');}}else nextHintTick();}}
     const left=trapLimit(p)-elapsed();const el=$('trapclock');const n=Math.max(0,Math.ceil(left));if(el)el.textContent=n;
     if(n<=5&&n>0&&n!==lastBeep){lastBeep=n;SFX.tap();}
     if(left<=0)trapTimeout();}
@@ -2452,6 +2452,13 @@ function voice(i){
   try{if(VOICE.cur)VOICE.cur.pause();const a=VCLIP[i]||(VCLIP[i]=new Audio('voice/v'+i+'.mp3'));a.currentTime=0;VOICE.cur=a;VOICE.speaking=true;deafen();
     const end=()=>{if(VOICE.cur===a){VOICE.speaking=false;VOICE.until=performance.now()+(CapSR?700:250);}};a.onended=end;a.onerror=end;const pr=a.play();if(pr&&pr.catch)pr.catch(end);setTimeout(end,4500);}catch(e){VOICE.speaking=false;}
 }
+const SEQ={q:[],cur:null,cache:{}};
+function clipSeq(names,fresh){if(!VOICE.on||SFX.isMuted()||S.lang!=='ko')return;if(fresh){SEQ.q.length=0;if(SEQ.cur){try{SEQ.cur.pause();}catch(e){}SEQ.cur=null;}}SEQ.q.push(...names);if(!SEQ.cur)seqNext();}
+function seqNext(){const n=SEQ.q.shift();if(!n){SEQ.cur=null;VOICE.speaking=false;VOICE.until=performance.now()+(CapSR?700:250);return;}
+  try{if(VOICE.cur)VOICE.cur.pause();const a=SEQ.cache[n]||(SEQ.cache[n]=new Audio('voice/'+n+'.mp3'));a.currentTime=0;SEQ.cur=a;VOICE.cur=a;VOICE.speaking=true;deafen();let done=false;const nx=()=>{if(done)return;done=true;if(SEQ.cur===a)seqNext();};
+    a.onended=nx;a.onerror=nx;const pr=a.play();if(pr&&pr.catch)pr.catch(nx);setTimeout(nx,6000);}catch(e){SEQ.cur=null;VOICE.speaking=false;}}
+let HINTIDX=null;const hintClip=h=>{if(!HINTIDX){HINTIDX={};let n=0;for(const q of ASSOC)for(const x of q.slice(0,3))if(!(x in HINTIDX))HINTIDX[x]=n++;}return 'h'+HINTIDX[h];};
+function assocVoice(rd,k,first){if(!rd||rd.type!=='assoc')return;clipSeq((first?['q0']:[]).concat(['q'+k,hintClip(rd.hints[k-1])]),first);}
 const CCLIP=[];
 function cardVoice(k){if(!VOICE.on||SFX.isMuted()||S.lang!=='ko')return;
   try{if(VOICE.cur)VOICE.cur.pause();const a=CCLIP[k]||(CCLIP[k]=new Audio('voice/c'+k+'.mp3'));a.currentTime=0;VOICE.cur=a;VOICE.speaking=true;deafen();let fell=false;
