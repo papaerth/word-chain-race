@@ -457,7 +457,7 @@ body.wide .app:has(> #boardcard:not([hidden])) .mic{bottom:max(70px,calc(env(saf
   body.wide .app:has(> #boardcard:not([hidden])) .cards{right:auto;top:5px;max-width:calc(100vw - 130px)} body.wide .app:has(> #boardcard:not([hidden])) .pcard{flex:0 0 auto;grid-template-areas:"av sc ld" "bar bar bar";grid-template-columns:auto auto auto;padding:3px 8px 4px} body.wide .app:has(> #boardcard:not([hidden])) .pcard .nm,body.wide .app:has(> #boardcard:not([hidden])) .pcard .kidchip,body.wide .app:has(> #boardcard:not([hidden])) .pcard .gl{display:none} body.wide .app:has(> #boardcard:not([hidden])) .pcard .av,body.wide .app:has(> #boardcard:not([hidden])) .pcard .av svg{width:24px;height:24px} body.wide .app:has(> #boardcard:not([hidden])) .pcard .sc{font-size:1.2rem} body.wide .app:has(> #boardcard:not([hidden])) .pcard .bar{height:4px;margin-top:2px}
   body.wide .app:has(> #boardcard:not([hidden])) .who{top:80px;left:max(8px,env(safe-area-inset-left,0px));font-size:.95rem;max-width:40vw} body.wide .app:has(> #boardcard:not([hidden])) .need{top:4px;right:130px} body.wide .app:has(> #boardcard:not([hidden])) .need .syl{font-size:2.2rem} body.wide .app:has(> #boardcard:not([hidden])) .mic{bottom:14px} body.wide .app:has(> #boardcard:not([hidden])) .tools{right:auto} body.wide .app:has(> #boardcard:not([hidden])) .hint{bottom:8px} body.wide .app:has(> #boardcard:not([hidden])) .dock{bottom:60px} body.wide .app:has(> #boardcard:not([hidden])) .viewbtn{bottom:64px}
   body.wide .app:has(> #boardcard:not([hidden])) .riddle{top:50%;font-size:1.8rem;padding:10px 22px} body.wide .app:has(> #boardcard:not([hidden])) .riddle small{margin-bottom:4px}
-  .turnbanner{top:50%;padding:8px 22px} .tbsyl{font-size:3.4rem}
+  .turnbanner{top:40%;padding:8px 22px} .tbsyl{font-size:3.4rem}
 }
 
 /* messages come up big in the middle of the screen: what was heard and why it failed, hints, typing, cards */
@@ -474,6 +474,21 @@ body.wide .toast{top:46%;bottom:auto;transform:translate(-50%,-50%);font-size:1.
 body.wide .overlay .cardface{width:min(440px,90vw);padding:26px 22px;border-radius:28px;transform:none} body.wide .overlay #cardttl{font-size:2.2rem;line-height:1.2} body.wide .overlay #carddesc{font-size:1.25rem;line-height:1.45} body.wide .overlay .primary{font-size:1.25rem;padding:12px 26px}
 body.wide .burst .bword{font-size:3.2rem} body.wide .burst .bline{font-size:1.4rem;padding:6px 18px} body.wide .burst.small .bword{font-size:2rem}
 @media (orientation:landscape){ body.wide .app:has(> #boardcard:not([hidden])) .dock{top:50%} body.wide .app:has(> #boardcard:not([hidden])) .dock .heard .word{font-size:2.2rem} body.wide .app:has(> #boardcard:not([hidden])) .dock .hintbox b{font-size:2rem} body.wide .app:has(> #boardcard:not([hidden])) .dock > .row{bottom:64px} }
+body.wide .app:has(> #boardcard:not([hidden])) .mic{right:auto;left:50%;bottom:auto;top:63%;width:112px;height:112px;margin:-56px 0 0 -56px;z-index:6;display:none;box-shadow:0 7px 0 #c94a2f,0 0 0 8px rgba(255,255,255,.55)}
+body.wide .app:has(> #boardcard:not([hidden])) .mic.ready{display:grid;animation:micpop .25s ease-out}
+body.wide .app:has(> #boardcard:not([hidden])) .mic.listening{box-shadow:0 7px 0 #2e86c7,0 0 0 8px rgba(255,255,255,.55)}
+body.wide .app:has(> #boardcard:not([hidden])) .mic svg{width:52px;height:52px}
+body.wide .app:has(> #boardcard:not([hidden])) .mic .miclbl{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--display);font-size:1rem;color:var(--ink);background:#fff;border-radius:999px;padding:3px 14px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+body.wide.quiz .app:has(> #boardcard:not([hidden])) .mic{top:76%}
+body.wide.micup .app:has(> #boardcard:not([hidden])) .hint{display:none}
+@keyframes micpop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@media (orientation:landscape){
+  body.wide .app:has(> #boardcard:not([hidden])) .mic{top:auto;bottom:34px;width:92px;height:92px;margin:0 0 0 -46px}
+  body.wide .app:has(> #boardcard:not([hidden])) .mic svg{width:44px;height:44px}
+  body.wide .app:has(> #boardcard:not([hidden])) .mic .miclbl{top:calc(100% + 6px);font-size:.85rem;padding:1px 12px}
+  body.wide.quiz .app:has(> #boardcard:not([hidden])) .mic{top:50%;left:auto;right:max(4%,calc(50% - 400px));bottom:auto;margin:-46px 0 0 0}
+  body.wide.quiz .app:has(> #boardcard:not([hidden])) .riddle{left:42%}
+}
 </style>
 
 <div class="app">
@@ -528,7 +543,7 @@ body.wide .burst .bword{font-size:3.2rem} body.wide .burst .bline{font-size:1.4r
     <div class="lastword" id="lastword"></div>
     <div class="placetip" id="placetip"></div>
     <div class="riddle" id="riddle" hidden></div>
-    <button class="mic" id="mic" aria-label="speak"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11h-2z"/></svg></button>
+    <button class="mic" id="mic" aria-label="speak"><span class="miclbl" id="miclbl"></span><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11h-2z"/></svg></button>
     <div class="hint" id="hint"></div>
     <div class="turnbanner" id="turnbanner" hidden></div>
     <div class="micdbg" id="micdbg"></div>
@@ -2050,11 +2065,11 @@ function startTurn(){
 function elapsed(){return (performance.now()-S.turnStart)/1000;}
 let turnKey='',tries=0;const turnLimit=p=>Math.round(OPT.time*(p.kid?1.5:1));
 // big card in the middle when a turn begins: whose turn, and the syllable to start with
-function turnBanner(p,req,rd){const el=$('turnbanner');if(!el||(rd&&rd.free))return;
+function turnBanner(p,req,rd,again){const el=$('turnbanner');if(!el||(rd&&rd.free))return;
   el.style.borderColor=SEAT[S.players.indexOf(p)]||'';el.innerHTML=`<span class="tbwho">${charSVG(CHARS[p.ch],56)}<b>${S.lang==='ko'?p.name+' 차례!':p.name+"'s turn!"}</b></span>`+(req?`<span class="tbsyl">${S.lang==='ko'?starts(req).join(' / '):req}</span><small>${S.lang==='ko'?'(으)로 시작하는 말':'start with this'}</small>`:`<span class="tbsyl any">${t('any')}</span>`)+(S.lang==='ko'?`<small>${PLACES[PLACE].e} ${PLACES[PLACE].ko} 말이면 +1점</small>`:'');
   B3.focus={pi:S.players.indexOf(p),until:performance.now()+2300};
-  {const two=S.lang==='ko'&&req&&starts(req).length>1&&NARR.dueum<2;if(two)NARR.dueum++;sayLater(['t'+p.ch].concat(two?['n2']:[]),true);}
-  el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(turnBanner.id);turnBanner.id=setTimeout(()=>{el.hidden=true;},1900);}
+  {const two=!again&&S.lang==='ko'&&req&&starts(req).length>1&&NARR.dueum<2;if(two)NARR.dueum++;sayLater(['t'+p.ch].concat(two?['n2']:[]),true);}
+  el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(turnBanner.id);turnBanner.id=setTimeout(()=>{el.hidden=true;},again?3200:1900);}
 function autoPass(msg,clip){NARR.auto=true;if(clip)clipSeq([clip],true);toast(msg);SFX.pass&&SFX.pass();setTimeout(()=>{if(S.phase==='play'&&!busy)$('pass').onclick();},700);}
 function fastBonus(sec,kid){return sec<(kid?10:5)?1:0;}
 let typedAt=null,typeHold=0;   // typing: the time counts until the first key, and quiz clocks wait (up to 20 s) while a word is being typed
@@ -2066,7 +2081,9 @@ function tick(){const p=S.players[S.turn];
   if(voiceBusy())S.turnStart+=200;   // every clock waits while the guide voice talks
   SFX.music.duck(S.phase==='play'&&!busy&&!choosing&&!flagging);SFX.music.fast(!!S.finalRound);
   $('mic').classList.toggle('fast',fastBonus(elapsed(),p.kid)>0);
-  {const key=S.turn+'|'+S.history.length;if(S.phase==='play'&&S.trap!==S.turn&&!busy&&accepting()&&!listening&&!pending&&!typingNow()&&$('overlay').hidden&&elapsed()>12&&NARR.nudge<3&&NARR.nudgeKey!==key){NARR.nudgeKey=key;NARR.nudge++;sayLater(['n8'],true);}}
+  {const key=S.turn+'|'+S.history.length;if(NARR.idleKey!==key){NARR.idleKey=key;NARR.idleN=0;NARR.idleAt=10;}
+    if(S.phase==='play'&&S.trap!==S.turn&&!(S.toll&&S.toll.pi===S.turn)&&!busy&&accepting()&&!listening&&!pending&&!typingNow()&&$('overlay').hidden&&$('quitov').hidden&&NARR.idleN<3&&elapsed()>NARR.idleAt){
+      NARR.idleN++;NARR.idleAt=elapsed()+12;turnBanner(p,required(),null,true);if(NARR.nudge<3){NARR.nudge++;sayLater(['n8'],true);}}}
   if(S.trap===S.turn&&S.phase==='play'&&!busy){
     if((pending&&pending.soft)||!$('overlay').hidden){S.turnStart+=200;return;}
     if(typingNow()){S.turnStart+=200;typeHold+=.2;return;}   // clock waits only while a grown-up decides on a non-dictionary word        // clock waits while a word is being judged
@@ -2466,6 +2483,10 @@ function seqNext(){const n=SEQ.q.shift();if(!n){SEQ.cur=null;VOICE.speaking=fals
     a.onended=nx;a.onerror=nx;const pr=a.play();if(pr&&pr.catch)pr.catch(nx);setTimeout(nx,6000);}catch(e){SEQ.cur=null;VOICE.speaking=false;}}
 function sayLater(names,sameTurn){const key=S.turn+'|'+S.history.length;let n=0;const id=setInterval(()=>{if(++n>30||(sameTurn&&key!==S.turn+'|'+S.history.length)){clearInterval(id);return;}if(VOICE.speaking||SEQ.cur||performance.now()<VOICE.until)return;clearInterval(id);clipSeq(names,false);},200);}
 const NARR={dueum:0,nudge:0,lead:null,near:false,auto:false,nudgeKey:''};
+// the mic is on screen only while a word can be said: not while pieces move, a result is shown, or a word is being typed
+setInterval(()=>{const m=$('mic');if(!m||$('boardcard').hidden)return;let ok=false;try{ok=accepting()&&!pending&&!$('heard').classList.contains('show')&&$('quitov').hidden&&!$('typed').value.trim()&&document.activeElement!==$('typed');}catch(e){}
+  m.classList.toggle('ready',!!ok||m.classList.contains('listening'));document.body.classList.toggle('quiz',!!(S.riddle&&S.trap===S.turn));document.body.classList.toggle('micup',m.classList.contains('ready'));
+  const l=$('miclbl');if(l){const tx=m.classList.contains('listening')?(S.lang==='ko'?'듣고 있어요!':'Listening!'):(S.lang==='ko'?'눌러서 말하기':'Tap to speak');if(l.textContent!==tx)l.textContent=tx;}},200);
 let HINTIDX=null;const hintClip=h=>{if(!HINTIDX){HINTIDX={};let n=0;for(const q of ASSOC)for(const x of q.slice(0,3))if(!(x in HINTIDX))HINTIDX[x]=n++;}return 'h'+HINTIDX[h];};
 function assocVoice(rd,k,first){if(!rd||rd.type!=='assoc')return;clipSeq((first?['q0']:[]).concat(['q'+k,hintClip(rd.hints[k-1])]),first);}
 const CCLIP=[];
