@@ -2065,7 +2065,7 @@ function startTurn(){
   $('hintbox').hidden=true;renderHintBtn();
   renderStandings();renderLog();
   $('placetip').innerHTML=S.lang==='ko'?`${PLACES[PLACE].e} <b>${PLACES[PLACE].ko}</b>에 어울리는 말을 하면 +1점`:'';
-  S.turnStart=performance.now();if(S.riddle&&S.trap===S.turn){if(!S.riddle.live)assocVoice(S.riddle,1,true);S.riddle.live=true;}typedAt=null;typeHold=0;clearInterval(timerId);timerId=setInterval(tick,200);tick();
+  S.turnStart=performance.now();if(S.riddle&&S.trap===S.turn){if(!S.riddle.live){const ty=S.riddle.type;if(ty==='assoc')assocVoice(S.riddle,1,true);else{const c={cho:'x7',mean:'x8',twin:'x9'}[ty];if(c)sayLater([c],true);}}S.riddle.live=true;}typedAt=null;typeHold=0;clearInterval(timerId);timerId=setInterval(tick,200);tick();
   busy=false;
   {const key=S.turn+'|'+S.history.length;if(key!==turnKey){turnKey=key;tries=0;if(OPT.mic==='tap'&&autoMic){autoMic=false;stopListening();$('mic').classList.remove('auto');}turnBanner(p,req,rd0);}}
   $('hint').textContent=rec&&!micBlocked?(autoMic?t('listening'):t('tapMic')):(micBlocked?t('micDenied'):t('noMic'));
@@ -2273,7 +2273,7 @@ function showHeard(word,sec){
   $('override').hidden=!r.soft;
   const p=S.players[S.turn];const stp=r.ok?lenSteps(r.w)+fastBonus(sec,p.kid):0;
   $('why').textContent=r.ok?(S.trap===S.turn?t('escaped').replace('!','?'):(S.lang==='ko'?`→ ${stp}칸 전진`:`→ move ${stp}`)):(r.soft?r.why+' — '+(S.lang==='ko'?'어른이 인정하면 2칸':'allow for 2 steps'):r.why);$('why').style.color=r.ok?'var(--good)':'var(--bad)';
-  $('accept').disabled=!r.ok;$('heard').classList.toggle('show',!r.ok);if(!r.ok&&!r.soft&&OPT.tries&&S.trap!==S.turn&&!(S.toll&&S.toll.pi===S.turn)){tries++;const left=OPT.tries-tries;{const tc=document.querySelector('#who .trychip');if(tc)tc.textContent='❤️'.repeat(Math.max(0,left))+'🤍'.repeat(Math.min(OPT.tries,tries));}$('why').textContent+=S.lang==='ko'?(left>0?` · 이번 차례 남은 기회 ${left}번`:' · 이번 차례 기회를 다 썼어요'):'';if(left<=0)setTimeout(()=>autoPass('🎯 기회 끝! 다음 사람 차례','n3'),1500);}if(!r.ok){SFX.bad();const k=voiceKey();tk.length=0;if(k==='deadEnd')clipSeq(['n0'],true);else if(r.du)clipSeq(['n1'],true);else if(k)voice(VMAP[k]);else say(r.why);}
+  $('accept').disabled=!r.ok;$('heard').classList.toggle('show',!r.ok);if(!r.ok&&!r.soft&&OPT.tries&&S.trap!==S.turn&&!(S.toll&&S.toll.pi===S.turn)){tries++;const left=OPT.tries-tries;{const tc=document.querySelector('#who .trychip');if(tc)tc.textContent='❤️'.repeat(Math.max(0,left))+'🤍'.repeat(Math.min(OPT.tries,tries));}$('why').textContent+=S.lang==='ko'?(left>0?` · 이번 차례 남은 기회 ${left}번`:' · 이번 차례 기회를 다 썼어요'):'';if(left<=0)setTimeout(()=>autoPass('🎯 기회 끝! 다음 사람 차례','n3'),1500);}if(!r.ok){SFX.bad();const k=voiceKey();tk.length=0;const RX={deadEnd:'n0',notInDict:'x0',used:'x2',wrongStart:'x3',tooShort:'x4',notHangul:'x5',riddleNo:'x6'};const c=r.two?'x1':r.du?'n1':RX[k];if(c){hushVoice();clipSeq([c],true);}else if(k)voice(VMAP[k]);else say(r.why);}
   $('meaning').textContent='';
   if(r.ok)defineWord(pending.word).then(m=>{if(pending&&pending.word===r.w)$('meaning').textContent=m||'';});
 }
