@@ -489,6 +489,13 @@ body.wide.micup .app:has(> #boardcard:not([hidden])) .hint{display:none}
   body.wide.quiz .app:has(> #boardcard:not([hidden])) .mic{top:50%;left:auto;right:max(4%,calc(50% - 400px));bottom:auto;margin:-46px 0 0 0}
   body.wide.quiz .app:has(> #boardcard:not([hidden])) .riddle{left:42%}
 }
+.stopbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stopbtns[hidden]{display:none}
+.stopb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px;padding:8px 14px;border-radius:18px;background:#fff;border:4px solid var(--accent);box-shadow:0 5px 0 rgba(0,0,0,.2);font-family:var(--display);color:var(--ink)}
+.stopb b{font-size:1.6rem;line-height:1.1}.stopb span{font-size:.9rem;white-space:nowrap}
+.stopb.free{border-color:#2fb86a}.stopb.mine{border-color:#2a8fe0;background:#eaf5ff}.stopb.warn{border-color:#e0453a;background:#fff0ee}
+body.wide .app:has(> #boardcard:not([hidden])) .dock > .row{bottom:auto;top:58%;transform:translate(-50%,-50%);width:max-content;max-width:96vw}
+@media (orientation:landscape){body.wide .app:has(> #boardcard:not([hidden])) .dock > .row{top:62%} .stopb{min-width:84px;padding:5px 12px}.stopb b{font-size:1.35rem}}
 </style>
 
 <div class="app">
@@ -560,7 +567,7 @@ body.wide.micup .app:has(> #boardcard:not([hidden])) .hint{display:none}
     </div>
     <div class="hintbox" id="hintbox" hidden></div>
     <div class="typing" id="typing" hidden><input id="typed" autocomplete="off" aria-label="type a word"><button id="typego" data-t="typego">입력</button></div>
-    <div class="row"><button class="primary" id="maxbtn" hidden></button></div></div>
+    <div class="row"><div class="stopbtns" id="stopbtns" hidden></div><button class="primary" id="maxbtn" hidden></button></div></div>
     <div class="tools">
       <button id="keybtn" title="type">⌨️</button>
       <button id="sos" title="hint"></button>
@@ -1771,10 +1778,14 @@ function chooseStop(pi,n,cb){
   const g=$('picks');let h='';
   for(let i=from+1;i<=max;i++)h+=ringAt(i);
   g.innerHTML=h;
-  $('maxbtn').textContent=t('goMax',{n:max-from});$('maxbtn').hidden=false;$('hint').textContent=t('choose',{n:max-from});
+  $('hint').textContent=t('choose',{n:max-from});
+  {const ko=S.lang==='ko',sb=$('stopbtns');let hb='';for(let i=from+1;i<=max;i++){const o=S.owner[i];
+      const [ic,tx,cl]=i===N-1?['🏁',ko?'도착':'finish','']:BONUS[i]?['⭐',ko?'보너스':'bonus','']:TRAP[i]?['❓',ko?'퀴즈 칸':'quiz','warn']:CHANCE[i]?['🎁',ko?'찬스 카드':'chance','']:STATION[i]?['🚉',ko?'역':'station','']:WORKS[i]?['🏗️',ko?'공사 칸':'works','']:o===pi?['🏠',ko?'내 땅 키우기':'grow mine','mine']:o!=null?['⚠️',ko?S.players[o].name+' 땅':'their land','warn']:['🟢',ko?'빈 땅 차지':'free land','free'];
+      hb+=`<button class="stopb ${cl}" data-stop="${i}"><b>${i-from}${ko?'칸':''}</b><span>${ic} ${tx}</span></button>`;}
+    sb.innerHTML=hb;sb.hidden=false;sb.querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>resolveChoice(+b.dataset.stop));}
   $('boardcard').scrollIntoView({behavior:'smooth',block:'center'});SFX.listen();
 }
-function resolveChoice(i){if(!choosing)return;const c=choosing;if(i<=c.from||i>c.max)return;choosing=null;$('picks').innerHTML='';$('maxbtn').hidden=true;SFX.tap();c.cb(i);}
+function resolveChoice(i){if(!choosing)return;const c=choosing;if(i<=c.from||i>c.max)return;choosing=null;$('picks').innerHTML='';$('maxbtn').hidden=true;$('stopbtns').hidden=true;SFX.tap();c.cb(i);}
 function initPickHandlers(){
   const OPTDEF=[['time','⏱ 말하기 시간',[[0,'제한 없음'],[20,'20초'],[30,'30초'],[60,'60초']],'시간이 지나면 다음 사람 차례 (어린이는 1.5배)'],
     ['tries','🎯 내 차례마다 틀려도 되는 횟수',[[0,'제한 없음'],[1,'1번'],[2,'2번'],[3,'3번'],[4,'4번'],[5,'5번']],'내 차례가 올 때마다 새로 채워져요. 다 쓰면 다음 사람 차례']];
@@ -2253,7 +2264,7 @@ function check(word){
   }
   if(S.used.has(w))return{ok:false,why:t('used')};
   if(S.lang==='ko'&&deadEnd(w))return{ok:false,why:t('deadEnd',{s:w[w.length-1]})};
-  if(S.lang==='ko'&&!MEAN.ko[w]&&!inDict(w))return{ok:false,soft:true,w,why:t('notInDict')};
+  if(S.lang==='ko'&&!MEAN.ko[w]&&!inDict(w)){let two=false;for(let k=1;k<w.length;k++)if(inDict(w.slice(0,k))&&inDict(w.slice(k))&&k>1&&w.length-k>1){two=true;break;}const m=t('notInDict');return{ok:false,soft:true,w,two,why:two?'두 낱말을 붙인 말이라 사전에 한 낱말로는 없어요':m};}
   return{ok:true,w};
 }
 function showHeard(word,sec){
@@ -2425,7 +2436,7 @@ $('pass').onclick=()=>{
 };
 $('undo').onclick=()=>{
   const h=S.history.pop();if(!h)return;clearInterval(timerId);$('overlay').hidden=true;$('vehov').hidden=true;
-  choosing=null;flagging=null;$('picks').innerHTML='';$('maxbtn').hidden=true;why('↩️ '+t('whyUndo'));restore(h.snap);const p=S.players[h.pi];if(!h.pass){if(!h.free)S.used.delete(h.word);p.times.pop();p.words--;}
+  choosing=null;flagging=null;$('picks').innerHTML='';$('maxbtn').hidden=true;$('stopbtns').hidden=true;why('↩️ '+t('whyUndo'));restore(h.snap);const p=S.players[h.pi];if(!h.pass){if(!h.free)S.used.delete(h.word);p.times.pop();p.words--;}
   placeTokens();drawOwners();toast(t('undone'));setTimeout(startTurn,500);
 };
 $('typed').addEventListener('input',()=>{if(typedAt==null&&$('typed').value)typedAt=elapsed();});
@@ -2481,7 +2492,8 @@ function clipSeq(names,fresh){if(!VOICE.on||SFX.isMuted()||S.lang!=='ko')return;
 function seqNext(){const n=SEQ.q.shift();if(!n){SEQ.cur=null;VOICE.speaking=false;VOICE.until=performance.now()+(CapSR?700:250);return;}
   try{if(VOICE.cur)VOICE.cur.pause();const a=SEQ.cache[n]||(SEQ.cache[n]=new Audio('voice/'+n+'.mp3'));a.currentTime=0;SEQ.cur=a;VOICE.cur=a;VOICE.speaking=true;deafen();let done=false;const nx=()=>{if(done)return;done=true;if(SEQ.cur===a)seqNext();};
     a.onended=nx;a.onerror=nx;const pr=a.play();if(pr&&pr.catch)pr.catch(nx);setTimeout(nx,6000);}catch(e){SEQ.cur=null;VOICE.speaking=false;}}
-function sayLater(names,sameTurn){const key=S.turn+'|'+S.history.length;let n=0;const id=setInterval(()=>{if(++n>30||(sameTurn&&key!==S.turn+'|'+S.history.length)){clearInterval(id);return;}if(VOICE.speaking||SEQ.cur||performance.now()<VOICE.until)return;clearInterval(id);clipSeq(names,false);},200);}
+function hushVoice(){try{SEQ.q.length=0;if(SEQ.cur){SEQ.cur.pause();SEQ.cur=null;}if(VOICE.cur)VOICE.cur.pause();}catch(e){}VOICE.speaking=false;VOICE.until=0;}
+function sayLater(names,sameTurn){const key=S.turn+'|'+S.history.length;let n=0;const id=setInterval(()=>{if(++n>30||(sameTurn&&key!==S.turn+'|'+S.history.length)){clearInterval(id);return;}if(VOICE.speaking||SEQ.cur||performance.now()<VOICE.until||listening)return;clearInterval(id);clipSeq(names,false);},200);}
 const NARR={dueum:0,nudge:0,lead:null,near:false,auto:false,nudgeKey:''};
 // the mic is on screen only while a word can be said: not while pieces move, a result is shown, or a word is being typed
 setInterval(()=>{const m=$('mic');if(!m||$('boardcard').hidden)return;let ok=false;try{ok=accepting()&&!pending&&!$('heard').classList.contains('show')&&$('quitov').hidden&&!$('typed').value.trim()&&document.activeElement!==$('typed');}catch(e){}
@@ -2605,8 +2617,8 @@ micLog(CapSR?'앱 인식 준비됨':SR?'브라우저 인식 준비됨':'음성 �
 $('mic').onclick=()=>{
   if(!rec){$('hint').textContent=t('noMic');$('typing').hidden=false;$('typed').focus();return;}
   if(micBlocked){micBlocked=false;autoMic=true;$('mic').classList.add('auto');startListening();return;}  // let them retry after fixing site permission
-  autoMic=!autoMic;$('mic').classList.toggle('auto',autoMic);SFX.listen();
-  if(autoMic)startListening();else{stopListening();$('hint').textContent=t('tapMic');}
+  autoMic=!autoMic;$('mic').classList.toggle('auto',autoMic);
+  if(autoMic){hushVoice();startListening();}else{stopListening();$('hint').textContent=t('tapMic');}
 };
 $('retry').onclick=()=>{$('heard').classList.remove('show');pending=null;$('hint').textContent=listening?t('listening'):'';if(rec&&!micBlocked&&!listening)startListening();};
 {const mb=$('musicbtn'),vb=$('voicebtn');const paint=()=>{mb.style.opacity=SFX.music.isOn()?1:.35;vb.style.opacity=VOICE.on?1:.35;};paint();
