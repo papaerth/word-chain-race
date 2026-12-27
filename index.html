@@ -499,6 +499,10 @@ body.wide .app:has(> #boardcard:not([hidden])) .dock > .row{bottom:auto;top:58%;
 .typing{flex-wrap:wrap}.typetip{flex:0 0 100%;text-align:center;font-family:var(--display);font-size:1.05rem;color:#2a7fc4;word-break:keep-all}.typetip[hidden]{display:none}
 .bigclock{--p:100%;position:fixed;left:50%;top:31%;z-index:8;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:conic-gradient(#2a8fe0 var(--p),rgba(255,255,255,.75) 0);box-shadow:0 7px 0 rgba(0,0,0,.18)}
 .bigclock[hidden]{display:none}.bigclock b{width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:var(--display);font-size:3.1rem;line-height:1;color:#2a7fc4}
+.anscard{border:6px solid #e0453a;min-width:min(78vw,340px);text-align:center;padding:16px 20px}#answerov.good .anscard{border-color:#2fb86a}
+.ansres{font-family:var(--display);font-size:1.3rem;color:#e0453a}#answerov.good .ansres{color:#1f9a55}#anslbl{display:block;font-size:1rem;color:var(--muted);margin-top:4px}
+.answord{font-family:var(--display);font-size:clamp(2.4rem,11vw,3.6rem);line-height:1.15;color:var(--ink);word-break:keep-all}.anscard p{margin:4px 0;font-size:1.05rem}.anscard .ansnote{font-family:var(--display);color:#2a7fc4}.ansnote:empty{display:none}
+@media (orientation:landscape){.anscard{padding:8px 18px}.answord{font-size:2.4rem}}
 .flagtip{flex:0 0 100%;text-align:center;font-family:var(--display);font-size:1.05rem;color:var(--ink);background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 3px 0 rgba(0,0,0,.15);word-break:keep-all}.flagtip[hidden]{display:none}
 body.wide .app:has(> #boardcard:not([hidden])) .dock > .row:has(#flagtip:not([hidden])){top:auto;bottom:auto;top:30vh;flex-wrap:wrap;width:min(92vw,420px)}
 @media (orientation:landscape){body.wide .app:has(> #boardcard:not([hidden])) .dock > .row:has(#flagtip:not([hidden])){top:34vh}}
@@ -617,6 +621,7 @@ body.quiz .bigclock{top:158px;left:auto;right:14px;margin:0;width:70px;height:70
   <div class="row"><button class="primary" id="fagain" style="font-size:1.3rem;padding:14px 36px"></button></div>
 </div>
 <div class="overlay" id="vehov" hidden><div class="cardface" style="border-color:var(--sky,#4fb6ff)"><div class="eyebrow" style="color:#2a7fc4" id="vehey">🚉 기차역</div><h2 id="vehttl">무엇을 탈까요?</h2><div id="vehlist"></div></div></div>
+<div class="overlay" id="answerov" hidden style="z-index:55"><div class="cardface anscard"><div class="ansres" id="ansres"></div><small id="anslbl"></small><div class="answord" id="answord"></div><p id="answhy"></p><p class="ansnote" id="ansnote"></p><button id="ansok" class="primary"></button></div></div>
 <div class="overlay" id="quitov" hidden style="z-index:60"><div class="cardface"><div class="eyebrow" style="font-size:2rem">🏠</div><h2 id="quitttl">게임을 그만할까요?</h2><p id="quitdesc">지금까지 한 게임은 사라지고 첫 화면으로 돌아가요.</p><div class="row" style="gap:10px;justify-content:center"><button id="quitno" class="primary">계속 하기</button><button id="quityes">그만하기</button></div></div></div>
 <div class="overlay" id="overlay" hidden><div class="cardface"><div class="eyebrow" data-t="chance">찬스 카드</div><h2 id="cardttl"></h2><p id="carddesc"></p><button class="primary" id="cardok" data-t="ok">확인</button></div></div>
 
@@ -2055,7 +2060,7 @@ function toSetup(){S.phase='setup';S.picking=0;stopListening();clearInterval(tim
 $('again').onclick=toSetup;
 // leaving a game always asks first — from the 🏠 button and from the phone's back button
 function askQuit(){const en=S.lang==='en';$('quitttl').textContent=en?'Stop this game?':'게임을 그만할까요?';$('quitdesc').textContent=en?'This game will be lost and you go back to the first screen.':'지금까지 한 게임은 사라지고 첫 화면으로 돌아가요.';$('quitno').textContent=en?'Keep playing':'계속 하기';$('quityes').textContent=en?'Stop':'그만하기';$('quitov').hidden=false;}
-$('quit').onclick=askQuit;$('quitno').onclick=()=>{$('quitov').hidden=true;};$('quityes').onclick=()=>{$('quitov').hidden=true;toSetup();};
+$('quit').onclick=askQuit;$('quitno').onclick=()=>{$('quitov').hidden=true;};$('quityes').onclick=()=>{closeAnswer(false);$('quitov').hidden=true;toSetup();};
 (()=>{let A=null;try{const C=window.Capacitor;A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App||null;}catch(e){}
   if(!A)return;A.addListener('backButton',()=>{
     if(!$('quitov').hidden){$('quitov').hidden=true;return;}
@@ -2251,12 +2256,23 @@ function tollTimeout(){
   SFX.toll();burst('⏰',t('tollFail',{k:tl.k}),'',{small:true,confetti:false,ms:1600});
   moveToken(pi,Math.max(0,p.pos-tl.k),()=>setTimeout(()=>land(pi,true,false,true),300));
 }
+// every quiz ends with its answer, right or wrong: a big card that closes by itself after 5 seconds
+let ansNext=null,ansId=0;
+function closeAnswer(go){clearInterval(ansId);$('answerov').hidden=true;const f=ansNext;ansNext=null;if(go&&f&&S.phase==='play')f();}
+function answerCard(rd,ok,head,note,next,word){const ko=S.lang==='ko',w=ok&&word?word:rd.w;
+  stopListening();hushVoice();countStop();$('bigclock').hidden=true;$('riddle').hidden=true;
+  $('ansres').textContent=(ok?'🎉 ':'😢 ')+head;$('anslbl').textContent=ko?'정답은':'The answer is';$('answord').textContent=w;$('answerov').classList.toggle('good',ok);
+  const m=rd.type==='assoc'?rd.hints.join(' · '):rd.type==='twin'?rd.clue:(MEAN[S.lang][w]||rd.clue||'');$('answhy').textContent=m;$('ansnote').textContent=note||'';
+  let n=5;const lab=()=>{$('ansok').textContent=(ko?'확인':'OK')+' ('+n+')';};lab();ansNext=next;$('answerov').hidden=false;clearInterval(ansId);
+  ansId=setInterval(()=>{if(!$('quitov').hidden)return;if(--n<=0)closeAnswer(true);else lab();},1000);}
+$('ansok').onclick=()=>{SFX.tap();closeAnswer(true);};
 function trapTimeout(){
   clearInterval(timerId);const pi=S.turn,p=S.players[pi];busy=true;lastBeep=0;
   S.history.push({pi,word:'—',snap:snapshot(),pass:true});S.trap=null;const rd=S.riddle;S.riddle=null;
-  if(rd&&rd.card){SFX.pass();burst('⏰',S.lang==='ko'?'시간 끝!':'Time is up!',t('answerWas',{w:rd.w}),{small:true,confetti:false,ms:2200});setTimeout(()=>finish(pi,false),1200);return;}
-  SFX.trap();burst('⏰',t('trapTime'),rd?t('answerWas',{w:rd.w}):'',{small:true,confetti:false,ms:rd?2400:1600});
-  moveToken(pi,Math.max(0,p.pos-2),()=>setTimeout(()=>land(pi,true,false,true),300));
+  const tu=S.lang==='ko'?'시간 끝!':'Time is up!';if(rd&&rd.card){SFX.pass();answerCard(rd,false,tu,'',()=>finish(pi,false));return;}
+  const back=()=>moveToken(pi,Math.max(0,p.pos-2),()=>setTimeout(()=>land(pi,true,false,true),300));SFX.trap();
+  if(rd){answerCard(rd,false,tu,S.lang==='ko'?'🍌 뒤로 2칸':'🍌 Back 2',back);return;}
+  burst('⏰',t('trapTime'),'',{small:true,confetti:false,ms:1600});back();
 }
 function scoreOf(i){let b=0;for(const k in S.owner)if(S.owner[k]===i)b+=S.level[k]||1;return Math.max(0,S.wins[i]*5+b+S.bonusPts[i]);}
 // Fair ending: when someone passes the goal score the current cycle is still played out, so every player has had the same
@@ -2372,10 +2388,10 @@ function commit(){
   if(!freeQ&&S.lang==='ko'&&placeWord(pending.word)){S.bonusPts[pi]+=1;why(PLACES[PLACE].e+' '+PLACES[PLACE].ko+' 낱말');renderStandings();toast(PLACES[PLACE].e+' '+PLACES[PLACE].ko+' 낱말! +1점');setTimeout(()=>b3React('place'),350);}p.times.push(pending.sec);p.words++;
   $('heard').classList.remove('show');
   if(freeQ){const rd=S.riddle;S.trap=null;S.riddle=null;
-    if(rd.rocket){SFX.bonus();burst(pending.word,t('riddleOk'),'🚀 '+rd.rocket+(S.lang==='ko'?'칸 출발!':' go!'),{ms:1400});setTimeout(()=>moveToken(pi,Math.min(N-1,p.pos+rd.rocket),()=>setTimeout(()=>land(pi,true,false,true),300),'rocket'),1200);return;}const first=rd.type==='assoc'&&pending.sec<hintSeg(p);const pts=(rd.card?2:0)+(first?1:0);
+    if(rd.rocket){SFX.bonus();answerCard(rd,true,t('riddleOk'),'🚀 '+rd.rocket+(S.lang==='ko'?'칸 출발!':' go!'),()=>moveToken(pi,Math.min(N-1,p.pos+rd.rocket),()=>setTimeout(()=>land(pi,true,false,true),300),'rocket'),pending.word);return;}const first=rd.type==='assoc'&&pending.sec<hintSeg(p);const pts=(rd.card?2:0)+(first?1:0);
     if(pts){S.bonusPts[pi]+=pts;why((rd.type==='twin'?'흉내말 퀴즈':'연상 퀴즈')+(first?' ⚡':''));renderStandings();}
-    SFX.bonus();burst(pending.word,t('riddleOk')+(first?' ⚡':''),(rd.card?'':t('escaped')+' ')+(pts?'+'+pts+t('score'):''),{ms:1600});setTimeout(()=>finish(pi,false),900);return;}
-  if(S.trap===pi){S.trap=null;const wasR=!!S.riddle;S.riddle=null;{const wp=wordPoints(pi,a);if(wp){S.bonusPts[pi]+=wp;why(t('gradeName')[a-1]);renderStandings();}}SFX.bonus();burst(pending.word,wasR?t('riddleOk'):'',t('escaped'),{ms:1600});setTimeout(()=>finish(pi,false),900);return;}
+    SFX.bonus();answerCard(rd,true,t('riddleOk')+(first?' ⚡':''),(rd.card?'':t('escaped')+' ')+(pts?'+'+pts+t('score'):''),()=>finish(pi,false),pending.word);return;}
+  if(S.trap===pi){S.trap=null;const wasR=S.riddle;S.riddle=null;const wp0=wordPoints(pi,a);if(wp0){S.bonusPts[pi]+=wp0;why(t('gradeName')[a-1]);renderStandings();}SFX.bonus();if(wasR){answerCard(wasR,true,t('riddleOk'),t('escaped')+(wp0?' +'+wp0+t('score'):''),()=>finish(pi,false),pending.word);return;}burst(pending.word,wasR?t('riddleOk'):'',t('escaped'),{ms:1600});setTimeout(()=>finish(pi,false),900);return;}
   if(S.toll&&S.toll.pi===pi){const tl=S.toll;S.toll=null;const okq=tl.bld===1||(tl.bld===2&&a>=2)||(tl.bld===3&&a>=3);
     {const wp=wordPoints(pi,a);if(wp){S.bonusPts[pi]+=wp;why(t('gradeName')[a-1]);renderStandings();}}
     if(okq){const rw=tl.bld-1;if(rw){S.bonusPts[pi]+=rw;why(t('tollOk'));renderStandings();}SFX.bonus();burst(pending.word,t('gradeName')[a-1],t('tollOk')+(rw?' +'+rw+t('score'):''),{ms:1600});setTimeout(()=>finish(pi,false),1200);}
@@ -2479,8 +2495,8 @@ $('pass').onclick=()=>{
   closeTyping();clearInterval(timerId);$('bigclock').hidden=true;countStop();stopListening();const p=S.players[S.turn];
   S.history.push({pi:S.turn,word:'—',snap:snapshot(),pass:true});
   if(S.toll&&S.toll.pi===S.turn){const tl=S.toll;S.toll=null;SFX.toll();burst('🏠',t('tollFail',{k:tl.k}),'',{small:true,confetti:false});moveToken(S.turn,Math.max(0,p.pos-tl.k),()=>setTimeout(()=>land(S.turn,true,false,true),300));return;}
-  if(S.trap===S.turn&&S.riddle&&S.riddle.card){const w0=S.riddle.w;S.trap=null;S.riddle=null;SFX.pass();burst('⏭️',t('passed'),t('answerWas',{w:w0}),{small:true,confetti:false,ms:1800});const pi0=S.turn;setTimeout(()=>finish(pi0,false),900);return;}
-  if(S.trap===S.turn){S.trap=null;S.riddle=null;SFX.trap();burst('🍌',t('slipped'),'',{small:true,confetti:false});moveToken(S.turn,Math.max(0,p.pos-2),()=>setTimeout(()=>land(S.turn,true,false,true),300));return;}
+  if(S.trap===S.turn&&S.riddle&&S.riddle.card){const rd=S.riddle,pi0=S.turn;S.trap=null;S.riddle=null;busy=true;SFX.pass();answerCard(rd,false,S.lang==='ko'?'패스!':'Pass!','',()=>finish(pi0,false));return;}
+  if(S.trap===S.turn){const rd=S.riddle,pi0=S.turn;S.trap=null;S.riddle=null;SFX.trap();if(rd){busy=true;answerCard(rd,false,S.lang==='ko'?'패스!':'Pass!',S.lang==='ko'?'🍌 뒤로 2칸':'🍌 Back 2',()=>moveToken(pi0,Math.max(0,p.pos-2),()=>setTimeout(()=>land(pi0,true,false,true),300)));return;}burst('🍌',t('slipped'),'',{small:true,confetti:false});moveToken(S.turn,Math.max(0,p.pos-2),()=>setTimeout(()=>land(S.turn,true,false,true),300));return;}
   passRun=(passWord===S.last?passRun:0)+1;passWord=S.last;
   if(passRun>=NP()&&S.last){passRun=0;S.last='';SFX.swap();burst('🆓',t('noword'),t('freeword'),{small:true,confetti:false,ms:1800});const pi0=S.turn;setTimeout(()=>finish(pi0,false),1200);return;}   // everyone passed on the same word: free the chain
   if(!NARR.auto)clipSeq(['n5'],true);NARR.auto=false;
