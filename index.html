@@ -2507,7 +2507,7 @@ $('undo').onclick=()=>{
   choosing=null;flagging=null;$('flagtip').hidden=true;$('picks').innerHTML='';$('maxbtn').hidden=true;$('stopbtns').hidden=true;why('↩️ '+t('whyUndo'));restore(h.snap);const p=S.players[h.pi];if(!h.pass){if(!h.free)S.used.delete(h.word);p.times.pop();p.words--;}
   placeTokens();drawOwners();toast(t('undone'));setTimeout(startTurn,500);
 };
-$('typed').addEventListener('input',()=>{if(typedAt==null&&$('typed').value)typedAt=elapsed();});
+$('typed').addEventListener('input',()=>{typeHold=0;if(typedAt==null&&$('typed').value)typedAt=elapsed();});
 $('typego').onclick=()=>{const v=$('typed').value;if(!v.trim())return;const sec=typedAt!=null?typedAt:elapsed();showHeard(v,sec);if(pending&&pending.ok){$('typed').value='';commit();}};
 $('typed').addEventListener('keydown',e=>{if(e.key==='Enter')$('typego').onclick();});
 
