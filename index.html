@@ -479,7 +479,7 @@ body.wide .app:has(> #boardcard:not([hidden])) .mic.ready{display:grid;animation
 body.wide .app:has(> #boardcard:not([hidden])) .mic.listening{box-shadow:0 7px 0 #2e86c7,0 0 0 8px rgba(255,255,255,.55)}
 body.wide .app:has(> #boardcard:not([hidden])) .mic svg{width:52px;height:52px}
 body.wide .app:has(> #boardcard:not([hidden])) .mic .miclbl{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--display);font-size:1rem;color:var(--ink);background:#fff;border-radius:999px;padding:3px 14px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
-body.wide.quiz .app:has(> #boardcard:not([hidden])) .mic{top:76%}
+body.wide.quiz .app:has(> #boardcard:not([hidden])) .mic{top:79%}
 body.wide.micup .app:has(> #boardcard:not([hidden])) .hint{display:none}
 @keyframes micpop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 @media (orientation:landscape){
@@ -499,12 +499,16 @@ body.wide .app:has(> #boardcard:not([hidden])) .dock > .row{bottom:auto;top:58%;
 .typing{flex-wrap:wrap}.typetip{flex:0 0 100%;text-align:center;font-family:var(--display);font-size:1.05rem;color:#2a7fc4;word-break:keep-all}.typetip[hidden]{display:none}
 .bigclock{--p:100%;position:fixed;left:50%;top:31%;z-index:8;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:conic-gradient(#2a8fe0 var(--p),rgba(255,255,255,.75) 0);box-shadow:0 7px 0 rgba(0,0,0,.18)}
 .bigclock[hidden]{display:none}.bigclock b{width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:var(--display);font-size:3.1rem;line-height:1;color:#2a7fc4}
+.flagtip{flex:0 0 100%;text-align:center;font-family:var(--display);font-size:1.05rem;color:var(--ink);background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 3px 0 rgba(0,0,0,.15);word-break:keep-all}.flagtip[hidden]{display:none}
+body.wide .app:has(> #boardcard:not([hidden])) .dock > .row:has(#flagtip:not([hidden])){top:auto;bottom:auto;top:30vh;flex-wrap:wrap;width:min(92vw,420px)}
+@media (orientation:landscape){body.wide .app:has(> #boardcard:not([hidden])) .dock > .row:has(#flagtip:not([hidden])){top:34vh}}
+.bigclock.paused{opacity:.75}.bigclock.paused::after{content:'⏸ 멈춤';position:absolute;top:100%;margin-top:4px;white-space:nowrap;font-family:var(--display);font-size:.95rem;background:#fff;border-radius:999px;padding:1px 10px;color:var(--ink)}
 .bigclock.hot{background:conic-gradient(#e0453a var(--p),rgba(255,255,255,.75) 0)}.bigclock.hot b{color:#e0453a}.bigclock.beat{animation:clockbeat .45s ease-out}
 @keyframes clockbeat{0%{transform:scale(1.35)}100%{transform:scale(1)}}
 .stopttl{flex:0 0 100%;text-align:center;font-family:var(--display);font-size:1.2rem;color:var(--ink)}.stopttl::after{content:none}
 .stopb{transition:transform .08s,opacity .08s;opacity:.72}.stopb.on{opacity:1;transform:scale(1.12);background:#ffe98a!important}.stopb.hit{animation:clockbeat .5s ease-out;box-shadow:0 0 0 6px #ffc93c,0 5px 0 rgba(0,0,0,.2)}
 body.wide .app:has(> #boardcard:not([hidden])) .dock:has(.stopbtns:not([hidden])) .typing{display:none}
-body.wide.quiz .app:has(> #boardcard:not([hidden])) .dock .typing{position:absolute;left:50%;top:190px;transform:translateX(-50%);width:min(94vw,420px);z-index:7}
+body.wide.quiz .app:has(> #boardcard:not([hidden])) .dock .typing{position:absolute;left:50%;top:96px;padding:6px 8px;transform:translateX(-50%);width:min(94vw,420px);z-index:7}
 @media (orientation:landscape){body.wide.quiz .app:has(> #boardcard:not([hidden])) .dock .typing{top:96px;transform:translateX(-14%);width:min(54vw,420px);padding:6px 8px}}
 .stopbtns.many .stopb{min-width:70px;padding:5px 8px}.stopbtns.many .stopb b{font-size:1.15rem}.stopbtns.many .stopb span{font-size:.75rem}
 body.wide .app:has(> #boardcard:not([hidden])) .stopbtns:not([hidden]){background:rgba(255,255,255,.88);border-radius:24px;padding:10px 14px}
@@ -582,7 +586,7 @@ body.quiz .bigclock{top:158px;left:auto;right:14px;margin:0;width:70px;height:70
     </div>
     <div class="hintbox" id="hintbox" hidden></div>
     <div class="typing" id="typing" hidden><div class="typetip" id="typetip" hidden></div><input id="typed" autocomplete="off" aria-label="type a word"><button id="typego" data-t="typego">입력</button></div>
-    <div class="row"><div class="stopbtns" id="stopbtns" hidden></div><button class="primary" id="maxbtn" hidden></button></div></div>
+    <div class="row"><div class="flagtip" id="flagtip" hidden></div><div class="stopbtns" id="stopbtns" hidden></div><button class="primary" id="maxbtn" hidden></button></div></div>
     <div class="tools">
       <button id="keybtn" title="type">⌨️</button>
       <button id="sos" title="hint"></button>
@@ -1813,19 +1817,22 @@ function initPickHandlers(){
   $('viewbtn').onclick=()=>{if(B3.on){b3Off(false);}else{try{localStorage.removeItem('wcr-flat');}catch(e){}B3.ok=null;B3.frames=0;B3.slow=0;drawBoard();}SFX.tap();};
   $('board').addEventListener('click',e=>{const el=e.target.closest('.pickring,.tile');if(!el)return;const i=+el.dataset.i;
     if(flagging)resolveFlag(i);});
-  $('maxbtn').onclick=()=>{if(flagging)resolveFlag(null);};
+  $('maxbtn').onclick=()=>{if(flagging)resolveFlag([...flagging.set][Math.floor(Math.random()*flagging.set.size)]);};
 }
 // ★★★ reward: plant a flag on any empty plain tile
 let flagging=null;
 function chooseFlag(pi,cb){
   const empties=[];for(let i=1;i<N-1;i++)if(!special(i)&&S.owner[i]==null)empties.push(i);
   if(!empties.length){cb();return;}
-  flagging={pi,cb,set:new Set(empties)};
+  const me=flagging={pi,cb,set:new Set(empties)};
   $('picks').innerHTML=empties.map(i=>ringAt(i,' flag')).join('');
-  $('maxbtn').textContent=t('flagSkip');$('maxbtn').hidden=false;$('hint').textContent=t('flagPick');
+  // say plainly what to do, and plant it anywhere after 10 seconds so the game never waits on this
+  const ko=S.lang==='ko',tip=$('flagtip');let left=10;tip.textContent=ko?'🚩 어려운 말 보상! 파란 고리가 있는 빈 칸을 눌러 깃발을 꽂아요':'🚩 Bonus! Tap an empty tile to plant your flag';tip.hidden=false;$('hint').textContent='';
+  const step=()=>{if(flagging!==me)return;if(!$('quitov').hidden){setTimeout(step,1000);return;}if(left<=0){resolveFlag(empties[Math.floor(Math.random()*empties.length)]);return;}
+    $('maxbtn').textContent=(ko?'아무 데나 꽂기':'Plant anywhere')+' ('+left+')';$('maxbtn').hidden=false;left--;setTimeout(step,1000);};step();
   burst('🚩',S.lang==='ko'?'깃발 하나 덤!':'Bonus flag!','',{small:true,ms:1800});SFX.chance();
 }
-function resolveFlag(i){if(!flagging)return;const f=flagging;if(i!=null&&!f.set.has(i))return;flagging=null;$('picks').innerHTML='';$('maxbtn').hidden=true;
+function resolveFlag(i){if(!flagging)return;const f=flagging;if(i!=null&&!f.set.has(i))return;flagging=null;$('flagtip').hidden=true;$('picks').innerHTML='';$('maxbtn').hidden=true;
   if(i!=null){S.owner[i]=f.pi;S.level[i]=1;SFX.claim();burst('🚩',t('claim',{n:i+1}),'+1'+t('score'),{small:true,ms:1200});drawOwners();why('🚩 '+t('whyFlag'));renderStandings();}
   f.cb();}
 // camera: while a token moves the view zooms in on it and follows every hop, then glides back to the whole board
@@ -2083,7 +2090,7 @@ function startTurn(){
   $('placetip').innerHTML=S.lang==='ko'?`${PLACES[PLACE].e} <b>${PLACES[PLACE].ko}</b>에 어울리는 말을 하면 +1점`:'';
   S.turnStart=performance.now();if(S.riddle&&S.trap===S.turn){if(!S.riddle.live){const ty=S.riddle.type;if(ty==='assoc')assocVoice(S.riddle,1,true);else{const c={cho:'x7',mean:'x8',twin:'x9'}[ty];if(c)sayLater([c],true);}}S.riddle.live=true;}typedAt=null;typeHold=0;lastBeep=0;$('bigclock').hidden=true;clearInterval(timerId);timerId=setInterval(tick,200);tick();
   busy=false;
-  {const key=S.turn+'|'+S.history.length;if(key!==turnKey){turnKey=key;tries=0;typeExtra=0;micMiss=0;$('typetip').hidden=true;$('typed').placeholder='';if(typeAuto){typeAuto=false;$('typing').hidden=true;$('keybtn').setAttribute('aria-pressed',false);}
+  {const key=S.turn+'|'+S.history.length;if(key!==turnKey){turnKey=key;tries=0;typeExtra=0;micMiss=0;$('typed').placeholder='';closeTyping();
     if(S.lang==='ko'&&req&&BYFIRST&&!(rd0&&rd0.free)&&followers(req).length<HARD_SYL)askType('hard');if(OPT.mic==='tap'&&autoMic){autoMic=false;stopListening();$('mic').classList.remove('auto');}turnBanner(p,req,rd0);}}
   $('hint').textContent=rec&&!micBlocked?(autoMic?t('listening'):t('tapMic')):(micBlocked?t('micDenied'):t('noMic'));
   if(OPT.tries&&!(S.trap===S.turn)&&!(S.toll&&S.toll.pi===S.turn))$('who').innerHTML+=`<span class="trychip" title="${S.lang==='ko'?'이번 차례에 남은 기회':'chances left this turn'}">${'❤️'.repeat(Math.max(0,OPT.tries-tries))}${'🤍'.repeat(Math.min(OPT.tries,tries))}</span>`;
@@ -2092,7 +2099,8 @@ function startTurn(){
 }
 function elapsed(){return (performance.now()-S.turnStart)/1000;}
 let turnKey='',tries=0;const turnLimit=p=>Math.round(OPT.time*(p.kid?1.5:1))+typeExtra;
-let typeExtra=0,micMiss=0,typeAuto=false,graceKey='';
+let typeExtra=0,micMiss=0,graceKey='';
+function closeTyping(){$('typed').value='';$('typed').blur();$('typing').hidden=true;$('typetip').hidden=true;$('keybtn').setAttribute('aria-pressed',false);}
 // the last 10 seconds: a big clock; the last 5 are also counted aloud — but never into an open microphone
 const COUNT={cur:null,cache:{}};
 function countStop(){if(COUNT.cur){try{COUNT.cur.pause();}catch(e){}COUNT.cur=null;}}
@@ -2108,7 +2116,7 @@ const curLimit=()=>{const p=S.players[S.turn];return S.trap===S.turn?trapLimit(p
 function micGrace(){const lim=curLimit(),key=S.turn+'|'+S.history.length+'|'+S.trap;if(!lim||graceKey===key)return;const left=lim-elapsed();if(left<4){graceKey=key;S.turnStart+=(4-Math.max(left,0))*1000;}}
 // a syllable few words start with is one the phone's recogniser rarely knows (늠, 릇, 듬…): offer the keyboard as well
 const HARD_SYL=60;
-function askType(why){if($('typing').hidden)typeAuto=true;$('typing').hidden=false;$('keybtn').setAttribute('aria-pressed',true);if(!typeExtra){typeExtra=10;}
+function askType(why){$('typing').hidden=false;$('keybtn').setAttribute('aria-pressed',true);if(!typeExtra){typeExtra=10;}
   const req=required(),ko=S.lang==='ko';$('typed').placeholder=req&&!(S.trap===S.turn&&S.riddle)?starts(req).join('/')+(ko?'○○':'…'):'';
   $('typetip').hidden=false;$('typetip').textContent=why==='hard'?(ko?`⌨️ ‘${starts(req).join('/')}’${jong(starts(req).slice(-1)[0])?'은':'는'} 마이크가 잘 못 알아들어요. 여기에 적어 주세요!`:'⌨️ Type it here!'):(ko?'⌨️ 잘 안 들렸어요. 여기에 적어 주세요!':'⌨️ I could not hear that. Type it here!');
   sayLater([why==='hard'?'k7':'k8'],true);}
@@ -2122,13 +2130,16 @@ function turnBanner(p,req,rd,again){const el=$('turnbanner');if(!el||(rd&&rd.fre
   el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(turnBanner.id);turnBanner.id=setTimeout(()=>{el.hidden=true;},again?3200:1900);}
 function autoPass(msg,clip){NARR.auto=true;if(clip)clipSeq([clip],true);toast(msg);SFX.pass&&SFX.pass();setTimeout(()=>{if(S.phase==='play'&&!busy)$('pass').onclick();},700);}
 function fastBonus(sec,kid){return sec<(kid?10:5)?1:0;}
-let typedAt=null,typeHold=0;   // typing: the time counts until the first key, and quiz clocks wait (up to 20 s) while a word is being typed
-const typingNow=()=>$('typed').value.trim()&&typeHold<20;
+let typedAt=null,typeHold=0,lastTick=0;
+const typingOpen=()=>!$('typing').hidden&&(!!$('typed').value||document.activeElement===$('typed'));
+const typingNow=()=>typingOpen()&&(!!$('typed').value||typeHold<20);
 function lenSteps(w){return grade(w);}
 const trapLimit=p=>p.kid?30:20;   // escape-quiz time limit, seconds
 let lastBeep=0;
 function tick(){const p=S.players[S.turn];
-  if(voiceBusy())S.turnStart+=200;   // every clock waits while the guide voice talks
+  // real time since the last tick, and never held twice in one tick: otherwise the clock creeps on, or runs backwards
+  const now=performance.now(),dt=Math.min(3000,Math.max(0,now-Math.max(lastTick,S.turnStart)));lastTick=now;let held=false;const hold=()=>{if(!held){held=true;S.turnStart+=dt;}$('bigclock').classList.add('paused');};$('bigclock').classList.remove('paused');
+  if(voiceBusy())hold();   // every clock waits while the guide voice talks
   if(busy||S.phase!=='play'||!$('overlay').hidden)$('bigclock').hidden=true;
   SFX.music.duck(S.phase==='play'&&!busy&&!choosing&&!flagging);SFX.music.fast(!!S.finalRound);
   $('mic').classList.toggle('fast',fastBonus(elapsed(),p.kid)>0);
@@ -2136,20 +2147,20 @@ function tick(){const p=S.players[S.turn];
     if(S.phase==='play'&&S.trap!==S.turn&&!(S.toll&&S.toll.pi===S.turn)&&!busy&&accepting()&&!listening&&!pending&&!typingNow()&&$('overlay').hidden&&$('quitov').hidden&&NARR.idleN<3&&elapsed()>NARR.idleAt&&!(OPT.time&&turnLimit(p)-elapsed()<13)&&$('typing').hidden){
       NARR.idleN++;NARR.idleAt=elapsed()+12;turnBanner(p,required(),null,true);if(NARR.nudge<3){NARR.nudge++;sayLater(['n8'],true);}}}
   if(S.trap===S.turn&&S.phase==='play'&&!busy){
-    if((pending&&pending.soft)||!$('overlay').hidden){S.turnStart+=200;return;}
-    if(typingNow()){S.turnStart+=200;typeHold+=.2;return;}   // clock waits only while a grown-up decides on a non-dictionary word        // clock waits while a word is being judged
+    if((pending&&(pending.soft||pending.ok))||!$('overlay').hidden||!$('quitov').hidden){hold();return;}
+    if(typingNow()){hold();if(!$('typed').value)typeHold+=dt/1000;return;}   // clock waits only while a grown-up decides on a non-dictionary word        // clock waits while a word is being judged
     {const rd=S.riddle;if(rd&&rd.type==='assoc'&&rd.live){const k=Math.max(rd.shown||1,Math.min(3,1+Math.floor(elapsed()/(trapLimit(p)/3))));if(k!==rd.shown){const up=k>1&&k>(rd.shown||1);rd.shown=k;renderRiddle();if(up){assocVoice(rd,k,false);SFX.sparkle();toast((k===2?'💡 두 번째':'💡 세 번째')+' 힌트!');}}else nextHintTick();}}
     const left=trapLimit(p)-elapsed();const el=$('trapclock');const n=Math.max(0,Math.ceil(left));if(el)el.textContent=n;
     bigClock(left,true);
     if(left<=0&&!(speakingNow()&&left>-3))trapTimeout();}
   else if(S.toll&&S.toll.pi===S.turn&&S.phase==='play'&&!busy){
-    if((pending&&pending.soft)||!$('overlay').hidden){S.turnStart+=200;return;}
-    if(typingNow()){S.turnStart+=200;typeHold+=.2;return;}   // clock waits only while a grown-up decides on a non-dictionary word
+    if((pending&&(pending.soft||pending.ok))||!$('overlay').hidden||!$('quitov').hidden){hold();return;}
+    if(typingNow()){hold();if(!$('typed').value)typeHold+=dt/1000;return;}   // clock waits only while a grown-up decides on a non-dictionary word
     const left=tollLimit(p)-elapsed();const el=$('trapclock');const n=Math.max(0,Math.ceil(left));if(el)el.textContent=n;
     bigClock(left,true);
     if(left<=0&&!(speakingNow()&&left>-3))tollTimeout();}
   else if(OPT.time&&S.phase==='play'){   // optional clock for an ordinary turn: waits while a word is judged, typed, or a card is open
-    if(!accepting()||(pending&&(pending.ok||pending.soft))||typingNow()||!$('finale').hidden||!$('quitov').hidden){S.turnStart+=200;return;}
+    if(!accepting()||(pending&&(pending.ok||pending.soft))||typingNow()||!$('finale').hidden||!$('quitov').hidden){hold();if(typingNow()&&!$('typed').value)typeHold+=dt/1000;return;}
     const left=turnLimit(p)-elapsed(),n=Math.max(0,Math.ceil(left)),el=$('turnclock');if(el)el.textContent=n;
     bigClock(left,true);
     if(left<=0&&!(speakingNow()&&left>-3)){clearInterval(timerId);$('bigclock').hidden=true;autoPass(S.lang==='ko'?'⏱ 시간 끝! 다음 사람 차례':'Time is up!','n4');}}
@@ -2351,7 +2362,7 @@ const isLead=pi=>others(pi).every(o=>scoreOf(o)<scoreOf(pi));
 function wordPoints(pi,a){return a===3?2:a===2?1:(S.players[pi].kid&&behind(pi)?1:0);}
 function commit(){
   if(!pending||!pending.ok)return;
-  clearInterval(timerId);$('bigclock').hidden=true;countStop();SFX.good();busy=true;if(typeAuto){typeAuto=false;$('typing').hidden=true;$('keybtn').setAttribute('aria-pressed',false);}setLive('');
+  clearInterval(timerId);$('bigclock').hidden=true;countStop();SFX.good();busy=true;closeTyping();setLive('');
   const pi=S.turn,p=S.players[pi];const a=lenSteps(pending.word),fb=fastBonus(pending.sec,p.kid),n=a+fb;lastGrade=a;
   const snap=snapshot();
   const freeQ=!!(S.trap===pi&&S.riddle&&S.riddle.free);
@@ -2464,7 +2475,7 @@ $('accept').onclick=commit;
 $('override').onclick=()=>{if(pending&&pending.soft){pending.ok=true;pending.soft=false;commit();}};
 let passRun=0,passWord=null;
 $('pass').onclick=()=>{
-  clearInterval(timerId);$('bigclock').hidden=true;countStop();stopListening();const p=S.players[S.turn];
+  closeTyping();clearInterval(timerId);$('bigclock').hidden=true;countStop();stopListening();const p=S.players[S.turn];
   S.history.push({pi:S.turn,word:'—',snap:snapshot(),pass:true});
   if(S.toll&&S.toll.pi===S.turn){const tl=S.toll;S.toll=null;SFX.toll();burst('🏠',t('tollFail',{k:tl.k}),'',{small:true,confetti:false});moveToken(S.turn,Math.max(0,p.pos-tl.k),()=>setTimeout(()=>land(S.turn,true,false,true),300));return;}
   if(S.trap===S.turn&&S.riddle&&S.riddle.card){const w0=S.riddle.w;S.trap=null;S.riddle=null;SFX.pass();burst('⏭️',t('passed'),t('answerWas',{w:w0}),{small:true,confetti:false,ms:1800});const pi0=S.turn;setTimeout(()=>finish(pi0,false),900);return;}
@@ -2476,7 +2487,7 @@ $('pass').onclick=()=>{
 };
 $('undo').onclick=()=>{
   const h=S.history.pop();if(!h)return;clearInterval(timerId);$('overlay').hidden=true;$('vehov').hidden=true;
-  choosing=null;flagging=null;$('picks').innerHTML='';$('maxbtn').hidden=true;$('stopbtns').hidden=true;why('↩️ '+t('whyUndo'));restore(h.snap);const p=S.players[h.pi];if(!h.pass){if(!h.free)S.used.delete(h.word);p.times.pop();p.words--;}
+  choosing=null;flagging=null;$('flagtip').hidden=true;$('picks').innerHTML='';$('maxbtn').hidden=true;$('stopbtns').hidden=true;why('↩️ '+t('whyUndo'));restore(h.snap);const p=S.players[h.pi];if(!h.pass){if(!h.free)S.used.delete(h.word);p.times.pop();p.words--;}
   placeTokens();drawOwners();toast(t('undone'));setTimeout(startTurn,500);
 };
 $('typed').addEventListener('input',()=>{if(typedAt==null&&$('typed').value)typedAt=elapsed();});
@@ -2536,7 +2547,7 @@ function hushVoice(){try{SEQ.q.length=0;if(SEQ.cur){SEQ.cur.pause();SEQ.cur=null
 function sayLater(names,sameTurn){const key=S.turn+'|'+S.history.length;let n=0;const id=setInterval(()=>{if(++n>30||(sameTurn&&key!==S.turn+'|'+S.history.length)){clearInterval(id);return;}if(VOICE.speaking||SEQ.cur||performance.now()<VOICE.until||listening)return;clearInterval(id);clipSeq(names,false);},200);}
 const NARR={dueum:0,nudge:0,lead:null,near:false,auto:false,nudgeKey:''};
 // the mic is on screen only while a word can be said: not while pieces move, a result is shown, or a word is being typed
-setInterval(()=>{const m=$('mic');if(!m||$('boardcard').hidden)return;let ok=false;try{ok=accepting()&&!pending&&!$('heard').classList.contains('show')&&$('quitov').hidden&&!$('typed').value.trim()&&document.activeElement!==$('typed')&&!(S.riddle&&S.trap===S.turn&&!$('typing').hidden);}catch(e){}
+setInterval(()=>{const m=$('mic');if(!m||$('boardcard').hidden)return;let ok=false;try{ok=accepting()&&!pending&&!$('heard').classList.contains('show')&&$('quitov').hidden&&!typingOpen();}catch(e){}
   m.classList.toggle('ready',!!ok||m.classList.contains('listening'));document.body.classList.toggle('quiz',!!(S.riddle&&S.trap===S.turn));document.body.classList.toggle('micup',m.classList.contains('ready'));
   const l=$('miclbl');if(l){const tx=m.classList.contains('listening')?(S.lang==='ko'?'듣고 있어요!':'Listening!'):(S.lang==='ko'?'눌러서 말하기':'Tap to speak');if(l.textContent!==tx)l.textContent=tx;}},200);
 let HINTIDX=null;const hintClip=h=>{if(!HINTIDX){HINTIDX={};let n=0;for(const q of ASSOC)for(const x of q.slice(0,3))if(!(x in HINTIDX))HINTIDX[x]=n++;}return 'h'+HINTIDX[h];};
