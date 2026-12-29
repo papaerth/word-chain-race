@@ -49,8 +49,9 @@ function game(seats,mode,o={}){
       return again(-k,false);}
     if(w===i){if(lv[q]<3){lv[q]++;st.grow++;}if(hard)flag(i);return;}
     if(q>0){own[q]=i;lv[q]=1;st.land++;}if(hard)flag(i);};
-  let lead=-1;
-  while(st.turns<600){st.turns++;const i=turn,p=P[i];extra=false;lapWin=null;
+  let lead=-1;let ord=[...Array(np).keys()],kx=0,rounds=0;
+  const reorder=()=>{rounds++;const m=o.order;if(m==='rotate')ord.push(ord.shift());else if(m==='snake')ord.reverse();else if(m==='random')ord.sort(()=>R()-.5);else if(m==='low'){const rk=ord.map(j=>[sc(j),R(),j]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);ord=rk.map(x=>x[2]);}else if(m==='lowsnake'){const rk=ord.slice().reverse().map((j,q)=>[sc(j),q,j]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);ord=rk.map(x=>x[2]);}};
+  while(st.turns<600){st.turns++;const i=ord[kx],p=P[i];turn=i;extra=false;lapWin=null;
     if(p.trap){p.trap=false;if(R()<p.s.quiz){if(R()<.35){if(R()<p.s.first)p.b++;}else p.b+=wp(i,1);}else{p.pos=Math.max(0,p.pos-2);settle(i,false,true,true,1);}}
     else if(R()<p.s.miss*(o.noclock?.3:1)){p.pos=Math.max(0,p.pos-1);}
     else{if(o.hint&&p.hints>0&&R()<(p.s.kid?.15:.05)){if(!isLast(i)){p.hints--;p.b--;}}
@@ -61,8 +62,8 @@ function game(seats,mode,o={}){
       if(to-p.pos>=3)p.b++;p.pos=to;settle(i,hard,false,false,a);}
     {const s=P.map((_,j)=>sc(j)),m=Math.max(...s),l=s.indexOf(m);if(s.filter(x=>x===m).length===1&&l!==lead){if(lead>=0)st.leads++;lead=l;}if(o.turns?st.turns>=o.turns:m>=GOAL)fin=true;}
     if(lapWin!=null){P.forEach(x=>{x.pos=0;x.trap=x.free=x.dbl=x.chal=false;});extra=false;st.laps=(st.laps||0)+1;}
-    if(fin&&!extra&&(i+1)%np===0)break;if(!extra)turn=(i+1)%np;}
-  const s=P.map((_,j)=>sc(j));const w=P.map((_,j)=>j).sort((x,y)=>s[y]-s[x]||land(y)-land(x)||x-y)[0];
+    if(!extra){kx++;if(kx>=np){if(fin)break;kx=0;reorder();}}}
+  const s=P.map((_,j)=>sc(j));const tb=P.map(()=>R());const w=P.map((_,j)=>j).sort((x,y)=>s[y]-s[x]||land(y)-land(x)||(o.order?tb[x]-tb[y]:x-y))[0];
   const ss=s.slice().sort((x,y)=>y-x);return{w,s,gap:ss[0]-ss[1],...st,laps:st.laps||0};}
 module.exports={game,SK};
 if(require.main===module){
