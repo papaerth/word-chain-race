@@ -1,4 +1,5 @@
 // Rules copied from index.html (board, scoring, tiles, cards, catch-up help). Speech is replaced by probabilities.
+// options: cap (free starts move 2 at most), hint (a hint costs a point), turns (timed game: stop after this many turns)
 // run: node scripts/sim.js 30   (games per line-up; A = grown-up, K = kid mode; modes choose / exact / random)
 const R=Math.random;
 const SP={5:'B',20:'B',12:'T',26:'T',8:'C',16:'C',24:'C',3:'S',19:'S',14:'W'};
@@ -9,7 +10,7 @@ const SK={A:{kid:false,g:[.35,.5,.15],fast:.4,miss:.04,quiz:.8,first:.3,toll:[0,
 function game(seats,mode,o={}){
   const np=seats.length,N=np<=2?32:40,GOAL=np<=2?45:np===3?40:35;const sp={},used=new Set([0,N-1]);
   for(const k in SP){let i=Math.round(+k*N/32);while(used.has(i))i++;used.add(i);sp[i]=SP[k];}
-  const P=seats.map(s=>({s:SK[s],pos:0,b:0,wins:0,free:false,dbl:false,chal:false}));const own={},lv={};
+  const P=seats.map(s=>({s:SK[s],pos:0,b:0,wins:0,free:false,dbl:false,chal:false,hints:SK[s].kid?3:2}));const own={},lv={};
   const st={turns:0,trap:0,toll:0,grow:0,land:0,help:0,leads:0};
   const land=i=>{let x=0;for(const k in own)if(own[k]===i)x+=lv[k];return x;};
   const sc=i=>Math.max(0,P[i].wins*5+land(i)+P[i].b);
@@ -52,12 +53,13 @@ function game(seats,mode,o={}){
   while(st.turns<600){st.turns++;const i=turn,p=P[i];extra=false;lapWin=null;
     if(p.trap){p.trap=false;if(R()<p.s.quiz){if(R()<.35){if(R()<p.s.first)p.b++;}else p.b+=wp(i,1);}else{p.pos=Math.max(0,p.pos-2);settle(i,false,true,true,1);}}
     else if(R()<p.s.miss*(o.noclock?.3:1)){p.pos=Math.max(0,p.pos-1);}
-    else{const a=grade(p);let n=a+(R()<p.s.fast?1:0);if(p.chal){p.chal=false;if(R()<(p.s.kid?.25:.7))n+=3;}if(p.dbl){p.dbl=false;n*=2;}
+    else{if(o.hint&&p.hints>0&&R()<(p.s.kid?.15:.05)){if(!isLast(i)){p.hints--;p.b--;}}
+      const a0=grade(p),a=o.cap&&(st.turns===1||R()<.04)?Math.min(2,a0):a0;let n=a+(R()<p.s.fast?1:0);if(p.chal){p.chal=false;if(R()<(p.s.kid?.25:.7))n+=3;}if(p.dbl){p.dbl=false;n*=2;}
       if(R()<p.s.place)p.b++;p.b+=wp(i,a);const hard=a===3||(p.s.kid&&a>=2&&behind(i));let to;const max=Math.min(N-1,p.pos+n);
       if(mode==='choose'){let bv=-99;for(let q=p.pos+1;q<=max;q++){const v=val(i,q)+(q-p.pos)*.12+(q-p.pos>=3?1:0);if(v>bv){bv=v;to=q;}}}
       else if(mode==='exact')to=max;else to=p.pos+1+Math.floor(R()*(max-p.pos));
       if(to-p.pos>=3)p.b++;p.pos=to;settle(i,hard,false,false,a);}
-    {const s=P.map((_,j)=>sc(j)),m=Math.max(...s),l=s.indexOf(m);if(s.filter(x=>x===m).length===1&&l!==lead){if(lead>=0)st.leads++;lead=l;}if(m>=GOAL)fin=true;}
+    {const s=P.map((_,j)=>sc(j)),m=Math.max(...s),l=s.indexOf(m);if(s.filter(x=>x===m).length===1&&l!==lead){if(lead>=0)st.leads++;lead=l;}if(o.turns?st.turns>=o.turns:m>=GOAL)fin=true;}
     if(lapWin!=null){P.forEach(x=>{x.pos=0;x.trap=x.free=x.dbl=x.chal=false;});extra=false;st.laps=(st.laps||0)+1;}
     if(fin&&!extra&&(i+1)%np===0)break;if(!extra)turn=(i+1)%np;}
   const s=P.map((_,j)=>sc(j));const w=P.map((_,j)=>j).sort((x,y)=>s[y]-s[x]||land(y)-land(x)||x-y)[0];
