@@ -10,7 +10,7 @@ const SK={A:{kid:false,g:[.35,.5,.15],fast:.4,miss:.04,quiz:.8,first:.3,toll:[0,
 function game(seats,mode,o={}){
   const np=seats.length,N=np<=2?32:40,GOAL=np<=2?45:np===3?40:35;const sp={},used=new Set([0,N-1]);
   for(const k in SP){let i=Math.round(+k*N/32);while(used.has(i))i++;used.add(i);sp[i]=SP[k];}
-  const P=seats.map(s=>({s:SK[s],pos:0,b:0,wins:0,free:false,dbl:false,chal:false,hints:SK[s].kid?3:2}));const own={},lv={};
+  const P=seats.map(s=>({s:SK[s],pos:0,b:0,wins:0,free:false,dbl:false,chal:false,hints:SK[s].kid?3:2}));if(o.kidStart)P.forEach(p=>{if(p.s.kid)p.b+=o.kidStart;});const own={},lv={};
   const st={turns:0,trap:0,toll:0,grow:0,land:0,help:0,leads:0};
   const land=i=>{let x=0;for(const k in own)if(own[k]===i)x+=lv[k];return x;};
   const sc=i=>Math.max(0,P[i].wins*5+land(i)+P[i].b);
@@ -56,7 +56,7 @@ function game(seats,mode,o={}){
     else if(R()<p.s.miss*(o.noclock?.3:1)){p.pos=Math.max(0,p.pos-1);}
     else{if(o.hint&&p.hints>0&&R()<(p.s.kid?.15:.05)){if(!isLast(i)){p.hints--;p.b--;}}
       const a0=grade(p),a=o.cap&&(st.turns===1||R()<.04)?Math.min(2,a0):a0;let n=a+(R()<p.s.fast?1:0);if(p.chal){p.chal=false;if(R()<(p.s.kid?.25:.7))n+=3;}if(p.dbl){p.dbl=false;n*=2;}
-      if(R()<p.s.place)p.b++;p.b+=wp(i,a);const far=Math.max(...P.map((_,j)=>sc(j)))-sc(i)>=6;const ch=o.cheer1?(p.s.kid&&a>=2&&!p.cheer&&isLast(i)&&far):(p.s.kid&&a>=2&&behind(i));if(ch&&a<3)p.cheer=true;const hard=a===3||ch;let to;const max=Math.min(N-1,p.pos+n);
+      if(o.kidPlus!=null&&p.s.kid&&Math.max(...P.map((_,j)=>sc(j)))-sc(i)>=o.kidPlus)p.b++;if(R()<p.s.place)p.b++;p.b+=wp(i,a);const far=Math.max(...P.map((_,j)=>sc(j)))-sc(i)>=6;const gapL=Math.max(...P.map((_,j)=>sc(j)))-sc(i);const ch=o.cheerN?(p.s.kid&&a>=2&&(p.cheer|0)<o.cheerN&&(o.cheerLast===0||isLast(i))&&gapL>=(o.cheerGap==null?6:o.cheerGap)):o.cheer1?(p.s.kid&&a>=2&&!p.cheer&&isLast(i)&&far):(p.s.kid&&a>=2&&behind(i));if(ch&&a<3)p.cheer=(p.cheer|0)+1;const hard=a===3||ch;let to;const max=Math.min(N-1,p.pos+n);
       if(mode==='choose'){let bv=-99;for(let q=p.pos+1;q<=max;q++){const v=val(i,q)+(q-p.pos)*.12+(q-p.pos>=3?1:0);if(v>bv){bv=v;to=q;}}}
       else if(mode==='exact')to=max;else to=p.pos+1+Math.floor(R()*(max-p.pos));
       if(to-p.pos>=3)p.b++;p.pos=to;settle(i,hard,false,false,a);}

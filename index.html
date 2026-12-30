@@ -836,7 +836,7 @@ function hintWord(){ // kid list first; then any dictionary noun of 2–3 syllab
   if(!ok.length&&S.lang==='ko'&&NOUNS&&req){
     // tier 2: dictionary words of 2–3 syllables built from kid-friendly parts (종+소리, 나무+꾼), tier 3: any 2–3 syllable dictionary word
     const easy=[],any=[];
-    for(const w of NOUNS){if(w.length>3||!starts(req).includes(w[0])||!fits(w))continue;
+    for(const w of NOUNS){if(w.length>3||!starts(req).includes(w[0])||skipped(w)||!fits(w))continue;
       const rest=w.slice(1),head=w.slice(0,2);if((rest.length>=2&&KIDPART.has(rest))||(w.length===3&&KIDPART.has(head)&&KIDPART.has(w[2])))easy.push(w);else any.push(w);
       if(easy.length>200)break;}
     ok=easy.length?easy:any.slice(0,400);}
@@ -845,7 +845,11 @@ function hintWord(){ // kid list first; then any dictionary noun of 2–3 syllab
 }
 // syllables that (almost) no Korean noun starts with — a word ending in one is a '한방 단어' and is refused
 // ---------- 표준국어대사전 명사 목록 (dict/nouns.txt) — loaded in the background; until it arrives every word is accepted ----------
-let NOUNS=null,STARTS=null,dictState='loading';const defShards={};
+let NOUNS=null,STARTS=null,dictState='loading';
+// words the game accepts but never suggests itself: North Korean spellings and usages, dialect, old words (dict/skip.txt)
+let SKIP=new Set();const nkStart=w=>{const k=w.charCodeAt(0)-0xAC00;if(k<0||k>11171)return false;const a=Math.floor(k/588),v=Math.floor(k%588/28);return a===5||(a===2&&[2,3,6,7,12,17,20].includes(v));};   // 로동, 녀자, 념불: starts the northern way (borrowed words such as 라디오 stay through the everyday lists)
+const skipped=w=>!MEAN.ko[w]&&!(' '+EXTRA+' ').includes(' '+w+' ')&&(SKIP.has(w)||nkStart(w));
+fetch('dict/skip.txt').then(r=>r.ok?r.text():'').then(t=>{SKIP=new Set(t.split(/\r?\n/).filter(Boolean));}).catch(()=>{});const defShards={};
 (async()=>{try{const [a,b]=await Promise.all([fetch('dict/nouns.txt'),fetch('dict/starts.txt')]);if(!a.ok||!b.ok)throw 0;
   NOUNS=new Set((await a.text()).split(/\r?\n/).filter(Boolean));STARTS=new Set((await b.text()).replace(/\s/g,''));   // \r: Windows checkouts turn the line ends into CRLF
   for(const w of EXTRA.split(' '))NOUNS.add(w);   // everyday words the dictionary list lacks (no brand names)
@@ -1983,6 +1987,7 @@ function botPick(pi){const lv=botLevel(pi),req=required(),R=a=>a[Math.floor(Math
   if(Math.random()<[.1,.04,0][lv-1])return null;                                   // stuck: passes
   const need=S.toll&&S.toll.pi===pi?S.toll.bld:1;
   let pool=req?followers(req):WORDS.ko.concat(EXTRA.split(' '));if(pool.length>4000){const o=Math.floor(Math.random()*(pool.length-4000));pool=pool.slice(o,o+4000);}
+  pool=pool.filter(w=>!skipped(w));
   const ok=w=>check(w).ok,fam=w=>{for(let k=1;k<w.length;k++)if(KIDPART.has(w.slice(0,k))&&KIDPART.has(w.slice(k)))return true;return false;},   // made of two everyday words: 꽃+나무, 물+고기
     easy=()=>R(pool.filter(w=>MEAN.ko[w]&&ok(w)&&!deadEnd(w)))||R(pool.filter(w=>w.length<=4&&fam(w)&&ok(w)&&!deadEnd(w)))||(h=>h&&ok(h)?h:null)(hintWord());
   if(lv===1&&need<2)return easy()||R(pool.filter(w=>w.length<=3&&ok(w)&&!deadEnd(w)))||null;
