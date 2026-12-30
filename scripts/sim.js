@@ -56,7 +56,7 @@ function game(seats,mode,o={}){
     else if(R()<p.s.miss*(o.noclock?.3:1)){p.pos=Math.max(0,p.pos-1);}
     else{if(o.hint&&p.hints>0&&R()<(p.s.kid?.15:.05)){if(!isLast(i)){p.hints--;p.b--;}}
       const a0=grade(p),a=o.cap&&(st.turns===1||R()<.04)?Math.min(2,a0):a0;let n=a+(R()<p.s.fast?1:0);if(p.chal){p.chal=false;if(R()<(p.s.kid?.25:.7))n+=3;}if(p.dbl){p.dbl=false;n*=2;}
-      if(R()<p.s.place)p.b++;p.b+=wp(i,a);const hard=a===3||(p.s.kid&&a>=2&&behind(i));let to;const max=Math.min(N-1,p.pos+n);
+      if(R()<p.s.place)p.b++;p.b+=wp(i,a);const far=Math.max(...P.map((_,j)=>sc(j)))-sc(i)>=6;const ch=o.cheer1?(p.s.kid&&a>=2&&!p.cheer&&isLast(i)&&far):(p.s.kid&&a>=2&&behind(i));if(ch&&a<3)p.cheer=true;const hard=a===3||ch;let to;const max=Math.min(N-1,p.pos+n);
       if(mode==='choose'){let bv=-99;for(let q=p.pos+1;q<=max;q++){const v=val(i,q)+(q-p.pos)*.12+(q-p.pos>=3?1:0);if(v>bv){bv=v;to=q;}}}
       else if(mode==='exact')to=max;else to=p.pos+1+Math.floor(R()*(max-p.pos));
       if(to-p.pos>=3)p.b++;p.pos=to;settle(i,hard,false,false,a);}
