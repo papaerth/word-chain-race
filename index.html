@@ -833,6 +833,7 @@ function hintWord(){ // kid list first; then any dictionary noun of 2–3 syllab
   const req=required();const fits=w=>check(w).ok&&!(S.lang==='ko'&&deadEnd(w)); // a hint must pass the very same test as a spoken word (2+ syllables, right start, unused, not a dead end)
   if(S.lang==='ko'){const pw=[...PWSET[PLACES[PLACE].id]].filter(fits);if(pw.length)return pw[Math.floor(Math.random()*pw.length)];}   // a word that belongs to the place, when one fits
   let ok=WORDS[S.lang].filter(fits);
+  if(S.lang==='ko'&&FAM&&req){const st=starts(req),fm=FAM.filter(w=>st.includes(w[0])&&fits(w));if(fm.length)ok=ok.concat(fm);if(!ok.length)return null;}   // nothing a child would know: no hint, the chain is freed instead
   if(!ok.length&&S.lang==='ko'&&NOUNS&&req){
     // tier 2: dictionary words of 2–3 syllables built from kid-friendly parts (종+소리, 나무+꾼), tier 3: any 2–3 syllable dictionary word
     const easy=[],any=[];
@@ -847,6 +848,10 @@ function hintWord(){ // kid list first; then any dictionary noun of 2–3 syllab
 // ---------- 표준국어대사전 명사 목록 (dict/nouns.txt) — loaded in the background; until it arrives every word is accepted ----------
 let NOUNS=null,STARTS=null,dictState='loading';
 // words the game accepts but never suggests itself: North Korean spellings and usages, dialect, old words (dict/skip.txt)
+let FAM=null,BOTW=null,SYL='';   // dict/easy.txt: words a child knows (hints and the computer use only these); the recorded computer words and syllables
+fetch('dict/easy.txt').then(r=>r.ok?r.text():'').then(t=>{const a=t.split(/\r?\n/).filter(Boolean);if(a.length)FAM=a;}).catch(()=>{});
+fetch('dict/botwords.txt').then(r=>r.ok?r.text():'').then(t=>{const a=t.split(/\r?\n/).filter(Boolean);if(a.length){BOTW=new Map();a.forEach((w,i)=>BOTW.set(w,i));}}).catch(()=>{});
+fetch('dict/syl.txt').then(r=>r.ok?r.text():'').then(t=>{SYL=t.replace(/\s/g,'');}).catch(()=>{});
 let SKIP=new Set();const nkStart=w=>{const k=w.charCodeAt(0)-0xAC00;if(k<0||k>11171)return false;const a=Math.floor(k/588),v=Math.floor(k%588/28);return a===5||(a===2&&[2,3,6,7,12,17,20].includes(v));};   // 로동, 녀자, 념불: starts the northern way (borrowed words such as 라디오 stay through the everyday lists)
 const skipped=w=>!MEAN.ko[w]&&!(' '+EXTRA+' ').includes(' '+w+' ')&&(SKIP.has(w)||nkStart(w));
 fetch('dict/skip.txt').then(r=>r.ok?r.text():'').then(t=>{SKIP=new Set(t.split(/\r?\n/).filter(Boolean));}).catch(()=>{});const defShards={};
@@ -875,11 +880,11 @@ function hasNext(){const req=required();if(!req||!BYFIRST||S.lang!=='ko')return 
 // 단어 등급: ★ 기본 단어장(쉬움) 1칸 · ★★ 사전 단어 2칸 · ★★★ 사전 단어 4글자 이상 3칸
 function grade(w){if(S.lang!=='ko'){const L=w.length;return L<=4?1:L<=6?2:3;}if(MEAN.ko[w])return 1;return w.length>=4?3:2;}
 // game options the grown-up picks on the first screen (kept on this device)
-const OPT={time:20,tries:0,lenient:false,mic:'tap',rules:'',mode:'score',shape:'ring'};const gameMin=()=>+OPT.mode||0;const gameLeft=()=>gameMin()*60-(performance.now()-(S.gameT0||performance.now()))/1000;
+const OPT={time:20,tries:0,lenient:false,mic:'tap',rules:'',mode:'10',shape:'ring',v:2};const gameMin=()=>+OPT.mode||0;const gameLeft=()=>gameMin()*60-(performance.now()-(S.gameT0||performance.now()))/1000;
 const goalText=()=>gameMin()?(S.lang==='ko'?`⏰ ${gameMin()}분 게임! 시간이 끝났을 때 점수가 가장 높으면 우승`:`⏰ ${gameMin()}-minute game: highest score when time is up wins`):g45(t('goalLine'));
 const played=()=>{try{return +localStorage.getItem('wcr-games')||0;}catch(e){return 0;}};
 const RULES=()=>OPT.rules||(played()?'full':'easy');   // a first game on this device starts with the easy rules
-try{const o3=localStorage.getItem('wcr-opt3'),o2=JSON.parse(localStorage.getItem('wcr-opt2')||'{}');if(o3)Object.assign(OPT,JSON.parse(o3));else if(o2.tries)OPT.tries=o2.tries;}catch(e){}OPT.lenient=false;OPT.mic='tap';
+try{const o3=localStorage.getItem('wcr-opt3'),o2=JSON.parse(localStorage.getItem('wcr-opt2')||'{}');if(o3){const o=JSON.parse(o3);if(o.v!==2)delete o.mode;o.v=2;Object.assign(OPT,o);}else if(o2.tries)OPT.tries=o2.tries;}catch(e){}OPT.lenient=false;OPT.mic='tap';
 // 두음법칙 by the book: 름 → 늠. The easy rule also takes 음 (르 → 으), so 여름·이름·구름 can go on.
 const lenTwin=L=>{if(!OPT.lenient||!L)return null;const k=L.charCodeAt(0)-0xAC00;if(k<0||k>=11172)return null;return Math.floor(k/588)===5&&Math.floor(k%588/28)===18?String.fromCharCode(0xAC00+11*588+k%588):null;};
 const starts=L=>L?[L,DUEUM[L],lenTwin(L)].filter(Boolean):[];
@@ -1988,6 +1993,7 @@ function botPick(pi){const lv=botLevel(pi),req=required(),R=a=>a[Math.floor(Math
   const need=S.toll&&S.toll.pi===pi?S.toll.bld:1;
   let pool=req?followers(req):WORDS.ko.concat(EXTRA.split(' '));if(pool.length>4000){const o=Math.floor(Math.random()*(pool.length-4000));pool=pool.slice(o,o+4000);}
   pool=pool.filter(w=>!skipped(w));
+  if(lv<3&&FAM){const st=req?starts(req):null,fm=FAM.filter(w=>(!st||st.includes(w[0]))&&check(w).ok&&!deadEnd(w)&&grade(w)>=need);if(!fm.length)return null;const rec=BOTW?fm.filter(w=>BOTW.has(w)):[];const src=rec.length?rec:fm;if(lv===1){const e=src.filter(w=>w.length<=3);return R(e.length?e:src);}return R(src);}
   const ok=w=>check(w).ok,fam=w=>{for(let k=1;k<w.length;k++)if(KIDPART.has(w.slice(0,k))&&KIDPART.has(w.slice(k)))return true;return false;},   // made of two everyday words: 꽃+나무, 물+고기
     easy=()=>R(pool.filter(w=>MEAN.ko[w]&&ok(w)&&!deadEnd(w)))||R(pool.filter(w=>w.length<=4&&fam(w)&&ok(w)&&!deadEnd(w)))||(h=>h&&ok(h)?h:null)(hintWord());
   if(lv===1&&need<2)return easy()||R(pool.filter(w=>w.length<=3&&ok(w)&&!deadEnd(w)))||null;
@@ -2011,7 +2017,7 @@ setInterval(()=>{ if(S.phase!=='play'||!S.players.length||!$('quitov').hidden)re
   if(BOT.key!==key){BOT.key=key;BOT.at=performance.now()+[[4500,8000],[2800,5200],[1300,3000]][lv-1].reduce((a,b)=>a+Math.random()*(b-a));$('hint').textContent=S.lang==='ko'?'🤖 '+S.players[pi].name+' 생각 중…':'🤖 thinking…';return;}
   if(performance.now()<BOT.at)return;BOT.key=key+'!';
   const w=botPick(pi);if(!w){showCap('🤔 …',S.lang==='ko'?S.players[pi].name+': 모르겠어요!':'I pass!',1300);setTimeout(()=>{if(S.turn===pi&&accepting())$('pass').onclick();},900);return;}
-  showCap('💬 '+w,S.players[pi].name,1800);const sec=elapsed();const t0=performance.now();speakTxt(w,{pitch:.95,rate:.95,max:3500}).then(()=>setTimeout(()=>{if(S.turn!==pi||!accepting())return;showHeard(w,sec);if(pending&&pending.ok)commit();else{pending=null;$('heard').classList.remove('show');$('pass').onclick();}},Math.max(150,900-(performance.now()-t0))));
+  showCap('💬 '+w,S.players[pi].name,1800);const sec=elapsed();const t0=performance.now();(BOTW&&BOTW.has(w)&&VOICE.on&&!SFX.isMuted()?playClip('b/'+BOTW.get(w),2500):speakTxt(w,{pitch:.95,rate:.95,max:3500})).then(()=>setTimeout(()=>{if(S.turn!==pi||!accepting())return;showHeard(w,sec);if(pending&&pending.ok)commit();else{pending=null;$('heard').classList.remove('show');$('pass').onclick();}},Math.max(150,900-(performance.now()-t0))));
 },350);
 setInterval(()=>{const el=$('gclock');if(!el)return;const on=S.phase==='play'&&gameMin()>0&&!$('boardcard').hidden;el.hidden=!on;if(!on)return;const l=Math.max(0,Math.ceil(gameLeft()));el.textContent=S.finalRound?(S.lang==='ko'?'⏰ 시간 끝':'⏰ time up'):'⏰ '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0');el.classList.toggle('hot',l<=60);},500);
 const SHOWN={land:0,up:0,tip:0};
@@ -2352,10 +2358,12 @@ function askType(why){$('typing').hidden=false;$('keybtn').setAttribute('aria-pr
 const jong=c=>{const k=(c||'').charCodeAt(0)-0xAC00;return k>=0&&k<11172&&k%28>0;};
 function micMissed(){if(!accepting())return;micMiss++;if(micMiss>=2&&($('typing').hidden||$('typetip').hidden))askType('miss');}
 // big card in the middle when a turn begins: whose turn, and the syllable to start with
+const sylClip=c=>{const i=c&&SYL?SYL.indexOf(c):-1;return i>=0?['s/'+i]:[];};   // recorded “다음 글자는 ○!”
+function playClip(n,max){return new Promise(res=>{if(!VOICE.on||SFX.isMuted()||S.lang!=='ko'){res(false);return;}clipSeq([n],false);const t0=performance.now();const id=setInterval(()=>{if((!SEQ.cur&&!SEQ.q.length)||performance.now()-t0>(max||3000)){clearInterval(id);res(true);}},80);});}
 function turnBanner(p,req,rd,again){const el=$('turnbanner');if(!el||(rd&&rd.free))return;
   el.style.borderColor=SEAT[S.players.indexOf(p)]||'';el.innerHTML=`<span class="tbwho">${charSVG(CHARS[p.ch],56)}<b>${S.lang==='ko'?p.name+' 차례!':p.name+"'s turn!"}</b></span>`+(req?`<span class="tbsyl">${S.lang==='ko'?starts(req).join(' / '):req}</span><small>${S.lang==='ko'?'(으)로 시작하는 말':'start with this'}</small>`:`<span class="tbsyl any">${t('any')}</span>`)+(S.lang==='ko'?`<small>${PLACES[PLACE].e} ${PLACES[PLACE].ko} 말이면 +1점</small>`:'');
   B3.focus={pi:S.players.indexOf(p),until:performance.now()+2300};
-  {const two=!again&&S.lang==='ko'&&req&&starts(req).length>1&&NARR.dueum<2;if(two)NARR.dueum++;const tc=turnClip(p);if(!tc.length&&p.custom&&!again)sayTxtLater(S.lang==='ko'?p.name+' 차례예요!':p.name+"'s turn!",true);const gate=!again&&gateArm();sayLater(tc.concat(two?['n2']:[]).concat(gate?['k9']:[]),true,gate?()=>{GATE.started=performance.now();}:null);}
+  {const two=!again&&S.lang==='ko'&&req&&starts(req).length>1&&NARR.dueum<2;if(two)NARR.dueum++;const tc=turnClip(p);if(!tc.length&&p.custom&&!again)sayTxtLater(S.lang==='ko'?p.name+' 차례예요!':p.name+"'s turn!",true);const gate=!again&&gateArm();sayLater(tc.concat(rd?[]:sylClip(req)).concat(two?['n2']:[]).concat(gate?['k9']:[]),true,gate?()=>{GATE.started=performance.now();}:null);}
   el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(turnBanner.id);turnBanner.id=setTimeout(()=>{el.hidden=true;},again?3200:1900);}
 function autoPass(msg,clip){NARR.auto=true;if(clip)clipSeq([clip],true);toast(msg);SFX.pass&&SFX.pass();setTimeout(()=>{if(S.phase==='play'&&!busy)$('pass').onclick();},700);}
 function fastBonus(sec,kid){return sec<(kid?10:5)?1:0;}
@@ -2381,7 +2389,7 @@ function tick(){const p=S.players[S.turn];
   $('mic').classList.toggle('fast',fastBonus(elapsed(),p.kid)>0);
   {const key=S.turn+'|'+S.history.length;if(NARR.idleKey!==key){NARR.idleKey=key;NARR.idleN=0;NARR.idleAt=OPT.time?5:10;}
     if(S.phase==='play'&&!p.bot&&S.trap!==S.turn&&!(S.toll&&S.toll.pi===S.turn)&&!busy&&accepting()&&!listening&&!pending&&!typingNow()&&$('overlay').hidden&&$('quitov').hidden&&NARR.idleN<3&&elapsed()>NARR.idleAt&&!(OPT.time&&turnLimit(p)-elapsed()<13)&&$('typing').hidden){
-      NARR.idleN++;NARR.idleAt=elapsed()+12;turnBanner(p,required(),null,true);if(NARR.nudge<3){NARR.nudge++;sayLater(['n8'],true);}}}
+      NARR.idleN++;NARR.idleAt=elapsed()+12;turnBanner(p,required(),null,true);if(NARR.nudge<3){NARR.nudge++;const sc=sylClip(required());sayLater(sc.length?sc:['n8'],true);}}}
   if(S.trap===S.turn&&S.phase==='play'&&!busy){
     if((pending&&pending.ok)||softNow()||!$('overlay').hidden||!$('quitov').hidden){if(softNow()&&!held)softHold+=dt/1000;hold();return;}
     if(typingNow()){hold();typeHold+=dt/1000;return;}   // clock waits only while a grown-up decides on a non-dictionary word        // clock waits while a word is being judged
@@ -2491,6 +2499,7 @@ let ansNext=null,ansId=0;
 function closeAnswer(go){clearInterval(ansId);$('answerov').hidden=true;const f=ansNext;ansNext=null;if(go&&f&&S.phase==='play')f();}
 function answerCard(rd,ok,head,note,next,word){const ko=S.lang==='ko',w=ok&&word?word:rd.w;
   stopListening();hushVoice();countStop();$('bigclock').hidden=true;$('riddle').hidden=true;
+  {const ai=typeof ASSOC!=='undefined'?ASSOC.findIndex(q=>q[3][0]===rd.w):-1;if(ai>=0&&ai<70&&ko)setTimeout(()=>sayLater(['a/'+ai],false),500);}
   $('ansres').textContent=(ok?'🎉 ':'😢 ')+head;$('anslbl').textContent=ko?'정답은':'The answer is';$('answord').textContent=w;$('answerov').classList.toggle('good',ok);
   const m=rd.type==='assoc'?rd.hints.join(' · '):rd.type==='twin'?rd.clue:(MEAN[S.lang][w]||rd.clue||'');$('answhy').textContent=m;$('ansnote').textContent=note||'';
   let n=5;const lab=()=>{$('ansok').textContent=(ko?'확인':'OK')+' ('+n+')';};lab();ansNext=next;$('answerov').hidden=false;clearInterval(ansId);
@@ -2664,6 +2673,7 @@ function commit(){
   if(S.challenge===pi){S.challenge=null;const okc=S.lang==='ko'?pending.word.length>=4:pending.word.length>=7;if(okc){extra=3;chal=' · '+t('challengeOk');}else chal=' · '+t('challengeNo');}
   let total=n+extra;if(S.double[pi]){S.double[pi]=false;total*=2;chal+=' · ×2';}
   const line=t('gradeName')[a-1]+` = ${a}`+(S.lang==='ko'?'칸':'')+(fb?(S.lang==='ko'?' ⚡빨리 +1':' ⚡fast +1'):'')+chal+(capped?(S.lang==='ko'?' · 아무 말 차례는 2칸까지':' · free start: 2 at most'):'');
+  if(p.kid&&Math.max(...S.players.map((_,j)=>scoreOf(j)))-scoreOf(pi)>=4){S.bonusPts[pi]+=1;why(S.lang==='ko'?'💪 응원 +1':'💪 cheer +1');renderStandings();}   // kid mode, 4 or more behind: every word earns one more point
   const wp=wordPoints(pi,a);if(wp){S.bonusPts[pi]+=wp;why(t('gradeName')[a-1]+' “'+pending.word+'”');renderStandings();}
   burst(pending.word,line+(wp?' · '+t('wordPts',{n:wp}):''),(S.lang==='ko'?`최대 ${total}칸!`:`Up to ${total}!`),{ms:1900});
   SFX.count(total);if(a===3){SFX.cheer();setTimeout(()=>b3React('hard'),300);setTimeout(()=>voice(7),500);say('Wow, a hard word!');}else if(fb&&Math.random()<.6){setTimeout(()=>voice(Math.random()<.5?8:9),500);}
