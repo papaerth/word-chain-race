@@ -1748,19 +1748,21 @@ function b3Doll(ch){
   {const m=light(put(new T.TorusGeometry(.34,.055,6,14,Math.PI),dk,0,1.42,front(0,1.3)+.03));m.rotation.z=Math.PI;}
   g.userData.wings=wings;g.userData.air=!!AIR[c.mv];return g;
 }
-function b3Dolls(){B3.doll=[];if(!TRAIL)return;S.players.forEach((p,i)=>{const d=b3Doll(p.ch);d.scale.setScalar(Math.min(1.6,TRAIL.r/2.3*1.55));B3.sc.add(d);B3.doll[i]=d;const r=new THREE.Mesh(new THREE.TorusGeometry(1.75,.2,8,28),new THREE.MeshBasicMaterial({color:SEAT[i]}));r.rotation.x=Math.PI/2;B3.sc.add(r);d.userData.ring=r;});}
+let DOLLS=1;try{const q=+new URLSearchParams(location.search).get('doll');if(q>0)DOLLS=q;}catch(e){}
+const dollK=()=>Math.min(1.6,TRAIL.r/2.3*1.55)*DOLLS;   // doll size against the tile
+function b3Dolls(){B3.doll=[];if(!TRAIL)return;S.players.forEach((p,i)=>{const d=b3Doll(p.ch);d.scale.setScalar(dollK());B3.sc.add(d);B3.doll[i]=d;const r=new THREE.Mesh(new THREE.TorusGeometry(1.75,.2,8,28),new THREE.MeshBasicMaterial({color:SEAT[i]}));r.rotation.x=Math.PI/2;B3.sc.add(r);d.userData.ring=r;});}
 function b3DollFrame(t){if(!B3.doll||!B3.doll.length)return;const cam=B3.cam.position;
   S.players.forEach((p,i)=>{const d=B3.doll[i],v=B3.tw[i],tg=B3.tg[i];if(!d||!v)return;const el=$('tok'+i),q=TRAIL.pts[p.pos],hang=q&&q.t==='hang';
     const far=tg?Math.hypot(tg.x-v.x,tg.z-v.z):0,u=Math.min(1,far/(TRAIL.gap||3.4)),hop=Math.sin(u*Math.PI),ride=el&&el.classList.contains('riding');
-    d.position.set(v.x,v.y-.12+(hang?0:hop*1.5+(d.userData.air?.5+Math.sin(t*4+i)*.15:0)+(ride?Math.min(1.6,TRAIL.r/2.3*1.55)*1.9:0)),v.z);
+    d.position.set(v.x,v.y-.12+(hang?0:hop*1.5+(d.userData.air?.5+Math.sin(t*4+i)*.15:0)+(ride?dollK()*1.9:0)),v.z);
     d.rotation.set(0,Math.atan2(cam.x-v.x,cam.z-v.z),hang?Math.PI:Math.sin(t*2.2+i)*.04);
     {const T=THREE,e=ride&&el.dataset.ride;let m=d.userData.mount;
       if(e){if(!m||m.userData.e!==e){if(m)B3.sc.remove(m);B3.emo=B3.emo||{};let tx=B3.emo[e];if(!tx){const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');g.font='120px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,80,88);tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.userData.keep=true;B3.emo[e]=tx;}
           m=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));m.userData.e=e;B3.sc.add(m);d.userData.mount=m;}
-        const k=Math.min(1,(performance.now()-(+el.dataset.rt||0))/520),sz=Math.min(1.6,TRAIL.r/2.3*1.55)*3.3,off=(1-k)*(1-k)*9;m.visible=true;m.scale.set(sz,sz,1);m.position.set(v.x+off,v.y+sz*.42+Math.abs(Math.sin(t*9))*.25,v.z+off*.3);}
+        const k=Math.min(1,(performance.now()-(+el.dataset.rt||0))/520),sz=dollK()*3.3,off=(1-k)*(1-k)*9;m.visible=true;m.scale.set(sz,sz,1);m.position.set(v.x+off,v.y+sz*.42+Math.abs(Math.sin(t*9))*.25,v.z+off*.3);}
       else if(m){B3.sc.remove(m);m.material.dispose();d.userData.mount=null;}}
     if(d.userData.ring){d.userData.ring.position.set(v.x,v.y+(hang?-.25:.12),v.z);d.userData.ring.visible=!ride;}
-    const sq=1+hop*.12;d.scale.setScalar(Math.min(1.6,TRAIL.r/2.3*1.55));d.scale.y*=(hang?1:sq)*(1+Math.sin(t*3+i*2)*.02);
+    const sq=1+hop*.12;d.scale.setScalar(dollK());d.scale.y*=(hang?1:sq)*(1+Math.sin(t*3+i*2)*.02);
     for(const[w,s]of d.userData.wings)w.rotation.y=s*(.25+Math.sin(t*(far>.1||d.userData.air?22:5))*.35);});}
 function b3Face(ch){const T=THREE;if(!B3.tex[ch]){const tx=new T.TextureLoader().load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(charSVG(CHARS[ch],128).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')));tx.colorSpace=T.SRGBColorSpace;tx.userData.keep=true;B3.tex[ch]=tx;}return B3.tex[ch];}
 // buildings: three sizes in the owner's colour; the roof follows the character's group and a flag shows the owner's face
@@ -2536,7 +2538,7 @@ function turnSum(pi){const m=TSUM;TSUM=null;if(!m||m.pi!==pi||!m.parts.length)re
 function why(m){whyNote=m||'';if(m)SFX.coin();}
 function renderCards(){const el=$('cards');if(!el)return;
   el.innerHTML=S.players.map((p,i)=>{const c=SEAT[i],sc=scoreOf(i),lands=Object.keys(S.owner).filter(k=>S.owner[k]===i).map(k=>S.level[k]||1).sort((a,b)=>b-a),act=i===S.turn;
-    return `<div class="pcard${act?' act':''}" data-s="${i}" style="--pc:${c}">${i===NARR.first?'<i class="crownchip">👑</i>':''}${act?`<i class="now">${S.lang==='ko'?'지금 차례':'now'}</i>`:''}<span class="av">${charSVG(CHARS[p.ch],34)}</span><span class="nm">${p.name}</span><b class="sc">${sc}</b><span class="gl">/${GOAL}</span><span class="ld" title="${S.lang==='ko'?'내 땅':'my land'}"><em>🏠${lands.length}</em>${lands.slice(0,6).map(l=>`<i class="l${l}"></i>`).join('')}${p.bot?'':`<em class="hc">${S.lang==='ko'?'힌트':'hint'} ${p.hints}</em>`}</span>${p.bot?'<span class="botchip" style="grid-area:kid;font-size:1.1rem">🤖</span>':`<button class="kidchip${p.kid?' on':''}" data-k="${i}" title="${t('kid')}">🧒</button>`}<span class="bar"><i style="width:${Math.min(100,sc/GOAL*100)}%"></i></span></div>`;}).join('');el.dataset.n=S.players.length;const f=el.querySelector('.crownchip');if(f)el.prepend(f.parentElement);}   // the leader's card stands first, top left
+    return `<div class="pcard${act?' act':''}" data-s="${i}" style="--pc:${c}">${i===NARR.first?'<i class="crownchip">👑</i>':''}${act?`<i class="now">${S.lang==='ko'?'지금 차례':'now'}</i>`:''}<span class="av">${charSVG(CHARS[p.ch],34)}</span><span class="nm">${p.name}</span><b class="sc">${sc}</b><span class="gl">${gameMin()?'':'/'+GOAL}</span><span class="ld" title="${S.lang==='ko'?'내 땅':'my land'}"><em>🏠${lands.length}</em>${lands.slice(0,6).map(l=>`<i class="l${l}"></i>`).join('')}${p.bot?'':`<em class="hc">${S.lang==='ko'?'힌트':'hint'} ${p.hints}</em>`}</span>${p.bot?'<span class="botchip" style="grid-area:kid;font-size:1.1rem">🤖</span>':`<button class="kidchip${p.kid?' on':''}" data-k="${i}" title="${t('kid')}">🧒</button>`}<span class="bar"><i style="width:${Math.min(100,sc/GOAL*100)}%"></i></span></div>`;}).join('');el.dataset.n=S.players.length;const f=el.querySelector('.crownchip');if(f)el.prepend(f.parentElement);}   // the leader's card stands first, top left
 function renderStandings(){renderCards();
   const sc=S.players.map((_,i)=>scoreOf(i));
   if(!S.history.length&&!S.wins.some(x=>x)){rankQ=null;NARR.ord=null;leadQ=null;NARR.first=null;NARR.lead=null;NARR.near=false;NARR.dueum=0;NARR.nudge=0;}
@@ -2550,7 +2552,7 @@ function renderStandings(){renderCards();
   lastScores=sc;
   $('feed').innerHTML=feed.map(f=>`<span class="${f.neg?'neg':''}">${f.txt}</span>`).join('');
   $('maplbl')&&($('maplbl').textContent=t('map')+(S.round>1?' · '+t('round')+' '+S.round:''));
-  $('standings').innerHTML=S.players.map((p,i)=>{const lands=Object.values(S.owner).filter(o=>o===i).length;return `<div class="${i===S.turn?'active':''}">${charSVG(CHARS[p.ch],30)}<span>${p.name}</span><button class="kidchip${p.kid?' on':''}" data-k="${i}" title="${t('kid')}">🧒 ${p.kid?(S.lang==='ko'?'켬':'on'):(S.lang==='ko'?'끔':'off')}</button><b>${p.pos+1}</b><span style="font-size:.8rem">⚑${lands} · <b style="font-size:1rem;color:var(--accent)">${sc[i]}</b>/${GOAL}</span>${S.freepass[i]?'<span title="toll pass">🎫</span>':''}<i class="pbar"><i style="width:${Math.min(100,sc[i]/GOAL*100)}%"></i></i>${deltaShow[i]&&deltaShow[i].until>performance.now()?`<em class="delta ${deltaShow[i].d<0?'neg':''}">${deltaShow[i].d>0?'+':''}${deltaShow[i].d}</em>`:''}</div>`;}).join('');
+  $('standings').innerHTML=S.players.map((p,i)=>{const lands=Object.values(S.owner).filter(o=>o===i).length;return `<div class="${i===S.turn?'active':''}">${charSVG(CHARS[p.ch],30)}<span>${p.name}</span><button class="kidchip${p.kid?' on':''}" data-k="${i}" title="${t('kid')}">🧒 ${p.kid?(S.lang==='ko'?'켬':'on'):(S.lang==='ko'?'끔':'off')}</button><b>${p.pos+1}</b><span style="font-size:.8rem">⚑${lands} · <b style="font-size:1rem;color:var(--accent)">${sc[i]}</b>${gameMin()?'':'/'+GOAL}</span>${S.freepass[i]?'<span title="toll pass">🎫</span>':''}<i class="pbar"><i style="width:${Math.min(100,sc[i]/GOAL*100)}%"></i></i>${deltaShow[i]&&deltaShow[i].until>performance.now()?`<em class="delta ${deltaShow[i].d<0?'neg':''}">${deltaShow[i].d>0?'+':''}${deltaShow[i].d}</em>`:''}</div>`;}).join('');
 }
 function renderLog(){$('log').innerHTML=S.history.filter(h=>!h.pass).map(h=>{const m=MEAN[S.lang][h.word]||meanCache[S.lang+':'+h.word]||'';return `<span title="${m}">${h.word}</span>`;}).join('');}
 function renderHintBtn(){const p=S.players[S.turn];const b=$('sos');const free=isLast(S.turn);b.textContent='🆘 '+t('sosBtn')+(S.lang==='ko'?(free?' (꼴찌는 공짜)':p.hints>0?' '+p.hints+'번 남음 (−1점)':' 0번'):(free?' (free)':p.hints>0?' ×'+p.hints+' (−1)':''));b.disabled=!free&&p.hints<=0;}
