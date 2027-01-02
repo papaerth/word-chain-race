@@ -880,11 +880,12 @@ function hasNext(){const req=required();if(!req||!BYFIRST||S.lang!=='ko')return 
 // 단어 등급: ★ 기본 단어장(쉬움) 1칸 · ★★ 사전 단어 2칸 · ★★★ 사전 단어 4글자 이상 3칸
 function grade(w){if(S.lang!=='ko'){const L=w.length;return L<=4?1:L<=6?2:3;}if(MEAN.ko[w])return 1;return w.length>=4?3:2;}
 // game options the grown-up picks on the first screen (kept on this device)
-const OPT={time:20,tries:0,lenient:false,mic:'tap',rules:'',mode:'10',shape:'ring',v:2};const gameMin=()=>+OPT.mode||0;const gameLeft=()=>gameMin()*60-(performance.now()-(S.gameT0||performance.now()))/1000;
-const goalText=()=>gameMin()?(S.lang==='ko'?`⏰ ${gameMin()}분 게임! 시간이 끝났을 때 점수가 가장 높으면 우승`:`⏰ ${gameMin()}-minute game: highest score when time is up wins`):g45(t('goalLine'));
+const OPT={time:20,tries:0,lenient:false,mic:'tap',rules:'',mode:'m',shape:'ring',v:3};const LEN={s:24,m:40,l:60};const gameMin=()=>{if(!LEN[OPT.mode])return 0;let n=2;try{n=Math.max(2,S.players.length);}catch(e){}return Math.ceil(LEN[OPT.mode]/n);};   // how many turns each player gets (0 = play to the goal score)
+const roundsLeft=()=>{try{return Math.max(0,gameMin()-(S.roundNo||0));}catch(e){return gameMin();}};
+const goalText=()=>gameMin()?(S.lang==='ko'?`🔁 모두 ${gameMin()}번씩 말하면 끝! 점수가 가장 높으면 우승`:`🔁 ${gameMin()} turns each: highest score wins`):g45(t('goalLine'));
 const played=()=>{try{return +localStorage.getItem('wcr-games')||0;}catch(e){return 0;}};
 const RULES=()=>OPT.rules||(played()?'full':'easy');   // a first game on this device starts with the easy rules
-try{const o3=localStorage.getItem('wcr-opt3'),o2=JSON.parse(localStorage.getItem('wcr-opt2')||'{}');if(o3){const o=JSON.parse(o3);if(o.v!==2)delete o.mode;o.v=2;Object.assign(OPT,o);}else if(o2.tries)OPT.tries=o2.tries;}catch(e){}OPT.lenient=false;OPT.mic='tap';
+try{const o3=localStorage.getItem('wcr-opt3'),o2=JSON.parse(localStorage.getItem('wcr-opt2')||'{}');if(o3){const o=JSON.parse(o3);if(o.v!==3)delete o.mode;o.v=3;Object.assign(OPT,o);}else if(o2.tries)OPT.tries=o2.tries;}catch(e){}OPT.lenient=false;OPT.mic='tap';
 // 두음법칙 by the book: 름 → 늠. The easy rule also takes 음 (르 → 으), so 여름·이름·구름 can go on.
 const lenTwin=L=>{if(!OPT.lenient||!L)return null;const k=L.charCodeAt(0)-0xAC00;if(k<0||k>=11172)return null;return Math.floor(k/588)===5&&Math.floor(k%588/28)===18?String.fromCharCode(0xAC00+11*588+k%588):null;};
 const starts=L=>L?[L,DUEUM[L],lenTwin(L)].filter(Boolean):[];
@@ -1924,7 +1925,7 @@ function chooseStop(pi,n,cb){
 }
 function resolveChoice(i){if(!choosing)return;const c=choosing;if(i<=c.from||i>c.max)return;choosing=null;$('picks').innerHTML='';$('maxbtn').hidden=true;$('stopbtns').hidden=true;c.cb(i);}
 function initPickHandlers(){
-  const OPTDEF=[['mode','🏆 게임 방식',[['score','점수 먼저 넘기기'],['5','5분'],['10','10분'],['15','15분']],'점수 먼저: 2명 45점·3명 40점·4명 35점을 먼저 넘기면 마지막 바퀴. 시간 게임: 시간이 끝나면 모두 같은 횟수만큼 하고, 점수가 가장 높은 사람이 우승'],['shape','🗺️ 판 모양',[['ring','네모 테두리'],['trail','구불구불 길']],'네모 테두리: 칸이 크고 가장자리를 따라 한 바퀴. 구불구불 길: 장소마다 다른 탐험 길'],['time','⏱ 말하기 시간',[[15,'15초'],[20,'20초'],[30,'30초'],[60,'60초'],[0,'제한 없음']],'10초 남으면 큰 시계가 나와요. 시간이 다 되면 다음 사람 차례 (아이 모드는 1.5배)'],
+  const OPTDEF=[['mode','🏆 게임 방식',[['s','짧게'],['m','보통'],['l','길게'],['score','점수 먼저 넘기기']],'짧게·보통·길게: 모두 같은 횟수만큼 말하면 끝나고 점수가 가장 높은 사람이 우승 (2명이면 각자 12번·20번·30번, 4명이면 6번·10번·15번). 점수 먼저: 2명 45점·3명 40점·4명 35점을 먼저 넘기면 그 바퀴까지 하고 끝'],['shape','🗺️ 판 모양',[['ring','네모 테두리'],['trail','구불구불 길']],'네모 테두리: 칸이 크고 가장자리를 따라 한 바퀴. 구불구불 길: 장소마다 다른 탐험 길'],['time','⏱ 말하기 시간',[[15,'15초'],[20,'20초'],[30,'30초'],[60,'60초'],[0,'제한 없음']],'10초 남으면 큰 시계가 나와요. 시간이 다 되면 다음 사람 차례 (아이 모드는 1.5배)'],
     ['rules','📏 규칙',[['easy','🔰 쉬운 규칙'],['full','모든 규칙']],'쉬운 규칙: 말하기·이동·땅만 써요 (처음 하는 판에 좋아요). 모든 규칙: 바나나 퀴즈·찬스 카드·역·통행 퀴즈까지'],
     ['tries','🎯 내 차례마다 틀려도 되는 횟수',[[0,'제한 없음'],[1,'1번'],[2,'2번'],[3,'3번'],[4,'4번'],[5,'5번']],'내 차례가 올 때마다 새로 채워져요. 다 쓰면 다음 사람 차례']];
   const renderOpts=()=>{$('opts').innerHTML=OPTDEF.map(([k,l,v,d])=>`<div class="optrow"><span class="optl">${l}</span><span class="optv">${v.map(([x,n])=>`<button class="optchip${(k==='rules'?RULES():OPT[k])===x?' on':''}" data-o="${k}" data-v="${x}">${n}</button>`).join('')}</span>${d?`<small>${d}</small>`:''}</div>`).join('');};
@@ -2019,7 +2020,7 @@ setInterval(()=>{ if(S.phase!=='play'||!S.players.length||!$('quitov').hidden)re
   const w=botPick(pi);if(!w){showCap('🤔 …',S.lang==='ko'?S.players[pi].name+': 모르겠어요!':'I pass!',1300);setTimeout(()=>{if(S.turn===pi&&accepting())$('pass').onclick();},900);return;}
   showCap('💬 '+w,S.players[pi].name,1800);const sec=elapsed();const t0=performance.now();(BOTW&&BOTW.has(w)&&VOICE.on&&!SFX.isMuted()?playClip('b/'+BOTW.get(w),2500):speakTxt(w,{pitch:.95,rate:.95,max:3500})).then(()=>setTimeout(()=>{if(S.turn!==pi||!accepting())return;showHeard(w,sec);if(pending&&pending.ok)commit();else{pending=null;$('heard').classList.remove('show');$('pass').onclick();}},Math.max(150,900-(performance.now()-t0))));
 },350);
-setInterval(()=>{const el=$('gclock');if(!el)return;const on=S.phase==='play'&&gameMin()>0&&!$('boardcard').hidden;el.hidden=!on;if(!on)return;const l=Math.max(0,Math.ceil(gameLeft()));el.textContent=S.finalRound?(S.lang==='ko'?'⏰ 시간 끝':'⏰ time up'):'⏰ '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0');el.classList.toggle('hot',l<=60);},500);
+setInterval(()=>{const el=$('gclock');if(!el)return;const on=S.phase==='play'&&gameMin()>0&&!$('boardcard').hidden;el.hidden=!on;if(!on)return;const l=roundsLeft();el.textContent=S.lang==='ko'?(l<=1?'🔁 마지막 차례':'🔁 각자 '+l+'번 남음'):(l<=1?'🔁 last turn':'🔁 '+l+' turns left');el.classList.toggle('hot',l<=2);},500);
 const SHOWN={land:0,up:0,tip:0};
 function skipShow(){const m=B3.show;if(m&&m.steps){m.steps.forEach(st=>{clearTimeout(st.id);});m.steps.filter(st=>!st.done).forEach(st=>{st.done=true;if(B3.show===m)st.f();});return true;}
   if(choosing&&choosing.pick!=null){resolveChoice(choosing.from+1+choosing.pick);return true;}
@@ -2056,6 +2057,7 @@ const VEH={
  kick:[`<path d="M-20 -5h34" stroke="#4fb6ff" stroke-width="5" stroke-linecap="round"/><path d="M15 -5L11 -40" stroke="#2a7fc4" stroke-width="3.5" stroke-linecap="round"/><path d="M4 -40h14" stroke="#2b2340" stroke-width="4" stroke-linecap="round"/><g fill="#2b2340"><circle cx="-18" cy="-2.5" r="4.5"/><circle cx="16" cy="-2.5" r="4.5"/></g><g fill="#ffd34d"><circle cx="-18" cy="-2.5" r="1.6"/><circle cx="16" cy="-2.5" r="1.6"/></g>`,-6,'✨'],
  rocket:[`<path class="jet" d="M-28 -14q-26 6 0 12z" fill="#ffb000"/><path d="M-24 -15l-11 -9v13zM-24 -1l-11 9v-13z" fill="#ff6b4a" stroke="#2b2340" stroke-width="1.2"/><ellipse cx="0" cy="-8" rx="30" ry="9.5" fill="#fff" stroke="#2b2340" stroke-width="1.5"/><path d="M21 -15q18 7 0 14z" fill="#ff6b4a" stroke="#2b2340" stroke-width="1.2"/><circle cx="9" cy="-8" r="4.2" fill="#6cc3ff" stroke="#2b2340" stroke-width="1.2"/><path d="M-12 -17v18" stroke="#ff6b4a" stroke-width="3"/>`,-12,'🔥']};
 function moveToken(pi,to,cb,veh){
+  {const pp=S.players[pi];if(pp)pp.back=to<pp.pos;}
   const p=S.players[pi];const dir=to>p.pos?1:-1;
   if(p.pos===to){cb&&cb();return;}
   const el=$('tok'+pi);$('tokens').appendChild(el);const c=CHARS[p.ch];let d=1;
@@ -2218,7 +2220,7 @@ const nextOf=i=>{const o=S.order||[],k=o.indexOf(i);return k<0?(i+1)%NP():o[(k+1
 const roundEnd=i=>{const o=S.order;return !o||o.indexOf(i)===o.length-1;};
 const leftInRound=i=>{const o=S.order;return o?o.length-1-o.indexOf(i):NP()-1-i;};
 // every round the order is set again: lowest score first, equal scores in the reverse of last round (tested: seat gap 8-19 points -> 0-3)
-function reorder(){const prev=S.order.slice(),rk=prev.slice().reverse().map((j,q)=>[scoreOf(j),q,j]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);S.order=rk.map(x=>x[2]);
+function reorder(){S.roundNo=(S.roundNo||0)+1;const prev=S.order.slice(),rk=prev.slice().reverse().map((j,q)=>[scoreOf(j),q,j]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);S.order=rk.map(x=>x[2]);
   const ko=S.lang==='ko';showCap('🔀 '+(ko?'이번 바퀴 순서':'Order this round'),S.order.map(j=>S.players[j].name).join(' → '),1900);if(NARR.order<2){NARR.order++;sayLater(['k12'],false);}}
 function advance(pi){if(roundEnd(pi)){reorder();return S.order[0];}return nextOf(pi);}
 function others(pi){return S.players.map((_,i)=>i).filter(i=>i!==pi);}
@@ -2281,7 +2283,7 @@ function startGame(){
   lastScores=null;feed=[];deltaShow={};
   drawBoard();startTurn();window.scrollTo({top:0,behavior:'smooth'});
   if(S.lang==='ko')for(let i=0;i<32;i++){if(!VCLIP[i]){VCLIP[i]=new Audio('voice/v'+i+'.mp3');VCLIP[i].preload='auto';}}
-  SFX.music.start();S.gameT0=performance.now();burst(gameMin()?'⏰':'🏆',goalText().replace(/^(🏆|⏰) /,''),'',{small:true,ms:2800,scroll:false});SFX.chance();
+  SFX.music.start();S.roundNo=0;burst(gameMin()?'🔁':'🏆',goalText().replace(/^(🏆|🔁) /,''),'',{small:true,ms:2800,scroll:false});SFX.chance();
   if(rec&&!micBlocked&&autoMic){$('mic').classList.add('auto');startListening();}
 }
 function toSetup(){B3.show=null;leadQ=null;leadShow.cur=null;$('leadshow').hidden=true;$('showcap').hidden=true;S.phase='setup';S.picking=0;stopListening();clearInterval(timerId);$('wincard').hidden=true;$('turncard').hidden=true;$('boardcard').hidden=true;$('setup2').hidden=true;$('setup').hidden=false;$('rulescard').hidden=false;renderPicker();window.scrollTo({top:0});}
@@ -2519,7 +2521,7 @@ function scoreOf(i){let b=0;for(const k in S.owner)if(S.owner[k]===i)b+=S.level[
 function landPtsOf(i){let b=0;for(const k in S.owner)if(S.owner[k]===i)b+=S.level[k]||1;return b;}
 function bestSeat(){return S.players.map((_,i)=>i).sort((a,b)=>(scoreOf(b)-scoreOf(a))||(landPtsOf(b)-landPtsOf(a))||((S.players[a].hints||0)<(S.players[b].hints||0)?1:(S.players[a].hints||0)>(S.players[b].hints||0)?-1:0)||(a-b))[0];}
 function armFinal(){if(S.finalRound)return;
-  if(gameMin()){if(gameLeft()>0)return;S.finalRound=true;SFX.chance();SFX.drum();const left=leftInRound(S.turn);if(left>0)sayLater(['k11'],false);burst('⏰',S.lang==='ko'?'시간 끝!':'Time is up!',left>0?(S.lang==='ko'?`남은 ${left}명이 한 번씩 하면 끝나요!`:`${left} more turn${left>1?'s':''}, then it ends!`):'',{small:true,ms:3000});return;}
+  if(gameMin()){if(roundsLeft()<=1)S.finalRound=true;return;}   // last round: it ends when everyone has had the same number of turns
   const sc=S.players.map((_,i)=>scoreOf(i));const m=Math.max(...sc);if(m<GOAL)return;
   S.finalRound=true;   // quietly: the others still get the same number of turns, then the game ends
 }
@@ -2729,6 +2731,7 @@ function land(pi,fromCard,hard,pushed){
   else if(o!=null&&o!==pi){const lv=S.level[pos]||1;const k=pushed?Math.floor(lv/2):lv;
     if(k===0){SFX.good();burst('🎫',t('tollHalf'),'',{small:true,confetti:false,ms:1500});done(false);}
     else{S.toll={pi,k,bld:lv,owner:o};SFX.toll();burst(bldEm(lv),t('tollQuiz',{n:S.players[o].name,b:bldName(lv),r:t('tollReq')[lv-1],s:tollLimit(p)}),'',{small:true,confetti:false,ms:2600});renderStandings();setTimeout(startTurn,1200);}}
+  else if(p.back&&(o===pi||o==null)){toast(S.lang==='ko'?'뒤로 밀려 온 칸은 그냥 지나가요':'Slid back here: nothing happens');done(false);}
   else if(o===pi){const lv=S.level[pos]||1;if(lv<3)landShow(pi,pos,true,bldEm(lv+1)+' '+t('upgrade',{b:bldName(lv+1)}),()=>done(false));else done(false);}
   else if(o==null&&pos>0)landShow(pi,pos,false,'🏠 '+t('claim',{n:pos+1}),()=>done(false));
   else done(false);
@@ -2803,7 +2806,7 @@ function win(i){
   const sc=S.players.map((_,i)=>scoreOf(i));const fin=S.finalRound||Math.max(...sc)>=GOAL;
   if(fin){renderStandings();lapReset();finish(i,false);return;}   // no lap card in the last cycle: reset the board and let the cycle finish
   $('winstat').innerHTML=`<div>${t('words')}<b>${p.words}</b></div><div>${t('avg')}<b>${avg}s</b></div><div>${t('lands')}<b>${lands}</b></div>`+
-    `<div style="width:100%;margin-top:6px">${gameMin()?(S.lang==='ko'?'아직 끝이 아니에요! 시간이 끝날 때까지 계속해요':'Not over yet: play on until time is up'):t('lapNote',{g:GOAL})}<b style="font-size:1.8rem">${S.players.map((q,k)=>`${q.name} ${sc[k]}${t('score')}`).join(' : ')}</b></div>`;
+    `<div style="width:100%;margin-top:6px">${gameMin()?(S.lang==='ko'?'아직 끝이 아니에요! 정해진 횟수만큼 계속해요':'Not over yet: play on'):t('lapNote',{g:GOAL})}<b style="font-size:1.8rem">${S.players.map((q,k)=>`${q.name} ${sc[k]}${t('score')}`).join(' : ')}</b></div>`;
   renderStandings();
 }
 function finale(w){
